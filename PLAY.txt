@@ -1,0 +1,82 @@
+ON TOUR DX     1.0.0     WINDOWS x64
+
+1   Extract the ZIP into a fresh folder. Close any older version.
+2   Open OnTourDX.exe and select your original US YGHE .nds file.
+3   Click Launch game. The launcher remembers the file for next time.
+4   Hold the matching fret and press Up or Down to strum.
+
+KEYBOARD
+A S D F         Green, red, yellow, blue
+Up / Down       Strum
+Enter           Start or pause
+G or Backspace  Star Power
+Space           Whammy in the original game
+F11             Toggle borderless fullscreen
+Tab             Move launcher focus. In the original game, fast-forward muted.
+Esc             Cancel mapping, or exit the original game
+
+AUDIO
+Pick a buffer. Select Tap to calibrate, listen to the first two pulses,
+then tap Space or strum with each sound. Accept the estimate and save.
+Adjust manually if needed. This test estimates timing from your taps.
+
+Test stereo plays left then right. Check Windows has the correct default
+device. If sound skips, choose Safe under Audio, then Save settings.
+If it still skips in the original game, try Video > Performance.
+The original game's stem levels are approximate.
+Game calibration adds sound delay, then cycles to picture delay.
+Practice slows the music and lowers pitch.
+F8 opens Audio in the original game. Opening settings pauses the game
+and clears queued sound. Apply to restart the output on the current device.
+
+GUITAR
+Connect a guitar in PC controller mode. Under Guitar, use Next device
+until your frets light up. Map guitar to change buttons. Release each
+control before the next prompt. Rest the whammy bar, select Calibrate
+whammy and press it all the way down, then release. Test 0% to 100%.
+Strum navigates the launcher. Green selects, red focuses Play, blue
+changes tabs and Start launches or resumes. The mouse also works.
+In original menus, use green to select, red for back, yellow and blue
+to scroll, Start to accept. Orange toggles free pointer control. Strum
+moves vertically, yellow and blue move horizontally. Some screens need
+the mouse. Whammy bends the original lead audio without adding points.
+
+ORIGINAL GAME SHORTCUTS
+F1  Video        F2  Next controller       F3  Guitar
+F5  Original notes, speed, highway and frame limit
+F6  Mods         F7  Top attempts          F8  Audio
+Mouse            Tap the touchscreen, normally on the right
+Original movement is the default. Enhanced on OpenGL offers note speed
+and highway colors. Higher presentation limits can repeat game frames.
+The 1440p preset requests 240 Hz presentation. It cannot guarantee 240 FPS.
+Try Software if OpenGL fails. Highway-only view requires strum controls.
+For a custom stage, use Choose stage BMP and a portrait 24-bit BMP.
+Missing images fall back to the game stage.
+
+PROGRESS
+Settings and saves use %LOCALAPPDATA%\OnTourPC. Build 31 saves and guitar
+mappings are reused. Before changing versions, close the older game.
+Profiles > Back up saves copies careers and records into a dated folder
+under OnTourPC\Backups.
+Let the in-game save finish. Exiting mid-song does not save that song.
+YGHE-1.sav is Player 1. The .bak is the previous verified save.
+Unlock All, No Fail, Bot, Auto-strum, Auto Power and reduced speed use
+a separate -mods.sav. A new Mods career starts from normal progress.
+Turn off assists to return to the normal save. Unlock All does not fill
+in stars. Game records include unfinished attempts across difficulties.
+To restore a career, close the game, keep a copy of the current Saves
+folder, then copy the matching .sav and .bak from your dated backup.
+
+DISCORD STATUS
+Run Discord desktop and sign in. The game connects automatically.
+Open Discord in the launcher to check the connection or reconnect.
+Game activity is on by default. Song titles are off by default.
+Choose Save settings to keep your choices. Discord Activity Privacy
+controls who can see your status. The game works with Discord closed.
+
+KNOWN LIMITS
+Unsigned Windows build. No online multiplayer. Controller support depends
+on XInput or Windows joystick mode. The original game's 3D lighting,
+audio and menu detection are approximate. Some paths are untested.
+For a bug report include your version, song, difficulty, device, renderer
+and steps to reproduce. Leave out ROMs, media, saves and personal paths.
