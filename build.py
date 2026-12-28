@@ -18,20 +18,44 @@ GENERATED = ["boot.h", "arena.h", "peer.h", "ipc.h", "init.h", "main.h",
              "service.h", "engine.s"]
 
 
+# The GUI launcher has no console. Its standard handles may be invalid for
+# child processes even when Python's own log writes work.
+BUILD_LOG = None
+
+
 def run(args, cwd):
     print(">", " ".join(map(str, args)), flush=True)
-    subprocess.run(list(map(str, args)), cwd=cwd, check=True)
+    options = {}
+    if BUILD_LOG is not None:
+        options.update(stdin=subprocess.DEVNULL, stdout=BUILD_LOG, stderr=subprocess.STDOUT)
+        if sys.platform == "win32":
+            options["creationflags"] = subprocess.CREATE_NO_WINDOW
+    subprocess.run(list(map(str, args)), cwd=cwd, check=True, **options)
 
 
-def translate(rom, build):
+def rom_digest(rom):
+    with rom.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def validate(rom):
     if not __debug__:
         raise SystemExit("Use Python without -O. Translation requires runtime checks.")
-    if rom.stat().st_size != 134217728 or hashlib.sha256(rom.read_bytes()).hexdigest() != (
+    if rom.stat().st_size != 134217728 or rom_digest(rom) != (
         "95059da144290fa05abffd49f5ec8e24128943fbf63ab884fc26f1cd48bece20"
     ):
         raise SystemExit("This build requires an unmodified US YGHE input.")
-    for script in TRANSLATORS:
-        args = [sys.executable, "-B", TOOLS / (script + ".py")]
+
+def translate(rom, build, progress=None):
+    validate(rom)
+    for index, script in enumerate(TRANSLATORS):
+        if progress:
+            progress([12, 14, 16, 18, 20, 25, 49, 55][index], "Translating game code")
+        args = [sys.executable, "-B", "-X", "utf8"]
+        if progress:
+            # The isolated Windows runtime has no automatic script path.
+            args += [ROOT / "worker.py"]
+        args += [TOOLS / (script + ".py")]
         if script != "maingen":
             args.append(rom)
         run(args, build)
@@ -39,10 +63,13 @@ def translate(rom, build):
         raise SystemExit("Local translation incomplete.")
 
 
-def build_app(rom, logo=None, verify=False):
+def build_app(rom, logo=None, verify=False, *, local=None, progress=None):
     flavor = "private"
     output = ROOT / "dist" / flavor
     build = ROOT / "build" / flavor
+    if local is not None:
+        output = local / "output"
+        build = local / "work"
     build.mkdir(parents=True, exist_ok=True)
     output.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / "art" / "version.rc", build / "version.rc")
@@ -60,7 +87,8 @@ def build_app(rom, logo=None, verify=False):
                  "-define", "icon:auto-resize=256,128,64,48,32,24,16", "mark.ico"], build)
             with (build / "version.rc").open("a") as rc:
                 rc.write('\n1 ICON "mark.ico"\n')
-    translate(rom, build)
+    translate(rom, build, progress)
+    if progress: progress(63, 'Assembling translated code')
     run(CC + ["-c", "engine.s", "-o", "engine.obj"], build)
     # Preprocess the local translation without path-bearing line markers.
     # Keep the compiler's runtime checks and use a project-local filename.
@@ -69,8 +97,10 @@ def build_app(rom, logo=None, verify=False):
     run(CC + ["-O0", "-g0", "-Wno-ignored-attributes", "-Wno-missing-declarations",
               "-c", "boot-flat.c", "-o", "boot.obj"], build)
     obj += ["engine.obj", "boot.obj"]
+    if progress: progress(74, 'Compiling audio')
     run(ZIG + ["rc", "/fo", "version.res", "version.rc"], build)
     run(CC + ["-O2", "-c", SOURCE / "sound.c", "-o", "sound.obj"], build)
+    if progress: progress(92, 'Linking On Tour DX')
     exe = output / "OnTourDX.exe"
     run(CC + ["-O2", "-s", "-municode", "-Wl,--subsystem,windows", *flags,
               SOURCE / "runtime.c", *obj, *LIBS, "-o", exe], build)

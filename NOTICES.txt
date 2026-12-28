@@ -29,3 +29,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Offline Windows launcher dependencies
+
+The public kit includes the unmodified Windows embeddable CPython 3.12.10
+distribution (runtime/LICENSE.txt), Zig 0.13.0, Capstone 5.0.6 and Unicorn
+2.1.4. The wheel archives retain their upstream notices. See licenses/ for
+additional notices and the corresponding Unicorn 2.1.4 source archive,
+including QEMU copyright and license information in src/qemu/.
+The builder uses those tools locally. No translated game is bundled.

@@ -1,0 +1,23 @@
+ON TOUR DX   /   1.0.0   /   WINDOWS x64
+
+1. Right-click the ZIP and select Extract All. Keep the whole folder together.
+2. Double-click OnTourDX.exe in the main folder.
+3. Select your own unmodified US Guitar Hero On Tour .nds file (YGHE, 128 MiB).
+4. Wait for first-time setup. When the game launcher opens, click Launch game.
+
+No Python, compiler, administrator access or internet connection is needed
+for setup. Allow at least 2 GB of free space on your Windows drive.
+Use the same EXE next time. It checks your game and reuses the local build.
+
+Hold Shift when opening OnTourDX.exe to choose another file and rebuild.
+You can also drag an .nds file onto OnTourDX.exe. Close the game first.
+
+If setup fails, extract again to a short folder, check disk space and see
+%LOCALAPPDATA%\OnTourPC\LocalBuild\build.log
+Logs can contain personal paths. Remove those before sharing an error.
+Do not upload your .nds file or anything inside LocalBuild.
+Your careers are stored separately in %LOCALAPPDATA%\OnTourPC\Saves.
+
+See PLAY.txt for controls and configuration. The Discord tab lets you
+disable activity sharing. Song titles are off by default.
+Community: https://discord.gg/5cqnUKzjxy

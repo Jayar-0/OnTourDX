@@ -1,6 +1,15 @@
 # On Tour DX v1.0.0
 
-First public source release for Windows x64. Build locally with your own unmodified US YGHE cartridge dump using the [build guide](DEVELOPING.md). The repository excludes the game file, soundtrack, personal logo and compiled translations.
+### Play on Windows x64
+
+1. Download **OnTourDX-v1.0.0-Windows-x64-Setup.zip** from the release assets.
+2. Right-click the ZIP, select **Extract All** and open **OnTourDX.exe**.
+3. Select your own unmodified US Guitar Hero: On Tour file (`YGHE`, 128 MiB, `.nds`).
+4. Let the offline setup finish, then select **Launch game**.
+
+Allow 2 GB of free space on your Windows drive. The launcher includes the compiler and saves the local build for future launches. No game file, soundtrack, private logo or pretranslated game is included. The source archives are for developers.
+
+[Join our Discord](https://discord.gg/5cqnUKzjxy) · [Setup help](https://github.com/Jrobot-0/OnTourDX#setup-help)
 
 ## Included
 

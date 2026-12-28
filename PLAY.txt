@@ -1,8 +1,8 @@
 ON TOUR DX     1.0.0     WINDOWS x64
 
-1   Extract the ZIP into a fresh folder. Close any older version.
-2   Open OnTourDX.exe and select your original US YGHE .nds file.
-3   Click Launch game. The launcher remembers the file for next time.
+1   Extract the complete launcher ZIP and open OnTourDX.exe.
+2   Select your US YGHE .nds and wait for first-time setup.
+3   Click Launch game. Later runs reuse the local build.
 4   Hold the matching fret and press Up or Down to strum.
 
 KEYBOARD

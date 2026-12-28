@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.bgra binary
+*.ico binary
+*.ogg binary
+*.chart text eol=lf
+
+*.jpg binary
