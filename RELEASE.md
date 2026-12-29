@@ -1,29 +1,30 @@
-# On Tour DX v1.0.0
+# On Tour DX v1.2.1
 
-### Play on Windows x64
+This is the first public update since v1.0.0 for Windows x64.
 
-1. Download **OnTourDX-v1.0.0-Windows-x64-Setup.zip** from the release assets.
-2. Right-click the ZIP, select **Extract All** and open **OnTourDX.exe**.
-3. Select your own unmodified US Guitar Hero: On Tour file (`YGHE`, 128 MiB, `.nds`).
-4. Let the offline setup finish, then select **Launch game**.
+## Updating from v1.0.0
 
-Allow 2 GB of free space on your Windows drive. The launcher includes the compiler and saves the local build for future launches. No game file, soundtrack, private logo or pretranslated game is included. The source archives are for developers.
+1. In the old launcher, choose **Profiles → Back up saves**. Close the game and launcher.
+2. Download **OnTourDX-v1.2.1-Update.zip**. Extract it into the folder that already contains **OnTourDX.exe**, **kit**, **packages** and **runtime**. Replace matching files.
+3. Open **OnTourDX.exe** and let setup rebuild once. Existing saves, mappings and settings stay in `%LOCALAPPDATA%\OnTourPC`.
 
-[Join our Discord](https://discord.gg/5cqnUKzjxy) · [Setup help](https://github.com/Jrobot-0/OnTourDX#setup-help)
+The update also works with the v1.0.1 through v1.2.0 preview builds. If you only have the update ZIP, use the full setup below.
 
-## Included
+## First install
 
-- Native launcher for the recompiled game and original setlist
-- Guitar controller setup, whammy calibration and keyboard remapping
-- Audio buffer presets, stereo test and tap calibration
-- OpenGL and software rendering, display presets and highway options
-- Practice speed, assists, separate career saves and local backups
-- Automatic Discord Rich Presence with a connection indicator, reconnect button and optional song titles
+Download **OnTourDX-v1.2.1-Windows-x64-Setup.zip** under Assets. Select **Extract All**, open **OnTourDX.exe** and choose your own unmodified US Guitar Hero On Tour game file (YGHE, 128 MiB, .nds). Allow 2 GB of free space. The offline setup includes the compiler. No ROM, soundtrack or pretranslated game is included.
 
-## Upgrading from a preview
+## Changes since v1.0.0
 
-Close the old build before starting this one. Existing saves and settings stay in `%LOCALAPPDATA%\OnTourPC`. Use **Profiles → Back up saves** before switching builds. The release version resets to 1.0.0 even if a preview displayed a higher patch number.
+- Hold a long note and use your calibrated whammy bar or **Space** for the original animation and sound. Star Power sustains grant extra charge.
+- Select **Video → Renderer → Vulkan** for GPU stage rendering. OpenGL remains the default. Both offer Original, 120, 144, 165, 240 FPS and Unlimited.
+- Enable **Notes → Enhanced** for note speeds from 0.75× to 2× and three alternate highway colors. The 1440p preset keeps Vulkan selected.
+- The launcher includes the On Tour DX logo and matching Windows icon.
+- If a save write fails, the game retries the latest verified progress. A manual backup warns you if it cannot include the latest save.
+- Vulkan skips optional repeat frames when the GPU is busy or the audio buffer is running low.
 
 ## Known limits
 
-Windows builds are unsigned. Audio and 3D lighting are approximate. Online multiplayer is unavailable. Discord status depends on the desktop client and your sharing settings. The automated Discord test simulates the desktop connection.
+Higher frame limits repeat completed frames. Gameplay still updates about 60 times per second. Actual FPS depends on the driver, hardware and display. If Vulkan is unavailable, the game switches to Software for that session. The Windows launcher is unsigned. Audio and lighting are approximate. Custom songs and online multiplayer are unavailable.
+
+[Join the Discord server](https://discord.gg/5cqnUKzjxy) · [Report an issue](https://github.com/Jrobot-0/OnTourDX/issues/new)

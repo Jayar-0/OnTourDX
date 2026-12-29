@@ -1,6 +1,6 @@
 /* Use the supplied DX artwork on the launcher and original title menu.
    Match tile signatures on the noninteractive display, independent of input. */
-#ifdef DX_PRIVATE_LOGO
+#if defined(DX_PRIVATE_LOGO) || defined(DX_LAUNCHER_LOGO)
 __asm__(".pushsection .data\n.balign 4\n.globl dxLogo\ndxLogo:\n.incbin \"dx.bgra\"\n.popsection\n");
 extern const U dxLogo[];
 #else

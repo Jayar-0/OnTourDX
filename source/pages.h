@@ -12,7 +12,7 @@ static void sideBar(HDC dc){
  rectFill(dc,0,0,208,UIH,RGB(21,21,23));
  rectFill(dc,207,0,1,UIH,EDGE_COL);
  label(dc,22,21,169,32,L"ON TOUR DX",10,WHITEISH,0);
- label(dc,23,53,169,18,L"V1.0.0  /  PC",7,SOFT,0);
+ label(dc,23,53,169,18,L"V1.2.1  /  PC",7,SOFT,0);
  for(int i=0;i<8;i++){
   int y=111+49*i+(i>=1?24:0);
   if(i==1)rectFill(dc,21,164,165,1,EDGE_COL);
@@ -37,6 +37,10 @@ static void heading(HDC dc,const wchar_t*title,const wchar_t*description){
  label(dc,234,73,861,25,description,0,SOFT,0);
  rectFill(dc,232,109,864,1,EDGE_COL);
 }
+static const wchar_t *rendererName(void){
+ if(running)return vkActive?L"Vulkan":gpu?L"OpenGL":L"Software";
+ return software==2?L"Vulkan":software?L"Software":L"OpenGL";
+}
 static void homePage(HDC dc){
  wchar_t t[180];
  launcherLogo(dc);
@@ -51,7 +55,7 @@ static void homePage(HDC dc){
   rectFill(dc,x,500,278,90,hot==90+i?CELL:PANEL);
   addTarget(90+i,x,500,278,90);
   label(dc,x+18,512,230,26,((const wchar_t*[]){L"CONTROLLER",L"DISPLAY",L"PLAY MODE"})[i],7,SOFT,0);
-  if(i==1)swprintf(t,180,L"%ls   /   %ls",running?(gpu?L"OpenGL":L"CPU"):software?L"CPU":L"OpenGL",renderSize[hd]);
+  if(i==1)swprintf(t,180,L"%ls   /   %ls",rendererName(),renderSize[hd]);
   if(i==2)swprintf(t,180,L"%ls   /   %ls",assistName[autoMode],rateName[practiceSpeed]);
   label(dc,x+18,539,242,36,i?t:current()?current()->label:L"Keyboard",10,WHITEISH,0);
   focusRing(dc,90+i);
@@ -59,14 +63,14 @@ static void homePage(HDC dc){
 }
 static void videoPage(HDC dc){
  wchar_t t[70];
- heading(dc,L"Video",L"Original keeps the game’s note positions. Enhanced unlocks speed and highway styles on OpenGL.");
+ heading(dc,L"Video",L"Original keeps the game’s note positions. Enhanced unlocks speed and highway styles on Vulkan and OpenGL.");
  const wchar_t *titles[]={L"Display mode",L"Window size",L"Scaling filter",L"Frame counter",L"Touchscreen",L"Stage graphics",L"3D resolution",L"Renderer",L"Frame limit",L"Notes",L"Note speed",L"Highway"};
  const wchar_t *limits[]={L"Original",L"120 FPS",L"144 FPS",L"165 FPS",L"240 FPS",L"Unlimited"};
  const wchar_t *speeds[]={L"1.00x",L"1.15x",L"1.25x",L"1.50x",L"1.75x",L"2.00x",L"0.75x",L"0.90x"};
  const wchar_t *styles[]={L"Original",L"Midnight blue",L"Purple",L"Fret colors"};
- int cpu=running?!gpu:software;
+ int cpu=running?!(gpu||vkActive):software==1;
  swprintf(t,70,L"%d x %d",384*scale,256*scale);
- const wchar_t *options[]={full?L"Borderless":L"Windowed",t,smooth?L"Smooth":L"Sharp pixels",onOff(showFPS),swapLCD?L"Left":L"Right",quietStage?L"Dark":L"Original 3D",renderSize[hd],cpu?L"Software":L"OpenGL",cpu?L"Original":limits[fpsMode],cpu||rawSprites?L"Original":L"Enhanced",cpu?L"Use OpenGL":rawSprites?L"Enable Enhanced":speeds[speedIndex],cpu?L"Use OpenGL":rawSprites?L"Enable Enhanced":styles[highway]};
+ const wchar_t *options[]={full?L"Borderless":L"Windowed",t,smooth?L"Smooth":L"Sharp pixels",onOff(showFPS),swapLCD?L"Left":L"Right",quietStage?L"Dark":L"Original 3D",renderSize[hd],rendererName(),cpu?L"Original":limits[fpsMode],cpu||rawSprites?L"Original":L"Enhanced",cpu?L"Use GPU":rawSprites?L"Enable Enhanced":speeds[speedIndex],cpu?L"Use GPU":rawSprites?L"Enable Enhanced":styles[highway]};
  for(int k=0;k<12;k++){
   int id=(k==7&&running)||(k>=8&&cpu)?0:k>=7?12+k:3+k;
   field(dc,id,232+439*(k/6),128+62*(k%6),425,titles[k],options[k],0);

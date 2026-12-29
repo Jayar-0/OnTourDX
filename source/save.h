@@ -12,7 +12,6 @@ static void serviceSave(U msg){
  else if(msg==0x26b)status=memcmp(saveMemory+offset,buffer,length)?1:0;
  else status=2;
  }
- if(msg==0x22b)saveDirty=0;
- if(!status&&msg==0x26b&&offset+length==512){saveDirty=1;saveDue=frames+2;}
+ if(!status&&msg==0x26b&&length&&offset+length==512)queueSave(frames);
  write4(0x20e2320,status);
 }

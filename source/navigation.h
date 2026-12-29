@@ -31,7 +31,7 @@ static U navigate(U held,U edge){
   rowAt=0;rowN=count;menuMode=menu;
  }
  if(!menu)return nextSwipe();
- swipe=0;keys=1023;
+ barPhase=penGap=swipe=0;keys=1023;
  if(navWait)navWait--;
  if(edge&ACT(ORANGE_F)){manualNav=!manualNav;showNav=1;}
  if(manualNav){

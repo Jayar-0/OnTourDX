@@ -2,6 +2,14 @@
 static int fpsMode=0;
 static const int caps[]={60,120,144,165,240,0};
 static const double tickMs=1000.0/59.826;
+/* Both GPU backends use the same fractional presentation budget.
+   The game clock and input advance only in the outer loop. */
+static int frameBudget(int mode,double stepMs,double *fraction){
+ if(!mode||!caps[mode]){*fraction=0;return 1;}
+ *fraction+=stepMs*caps[mode]/1000.;
+ int count=(int)*fraction;*fraction-=count;
+ return count;
+}
 typedef struct {int x,y,w,h;U key;int tex;} Item;
 static Item moving[128];
 static U atlas[512*512];
@@ -11,7 +19,7 @@ static int movingN,atlasY,atlasX,rowHeight,motionLimit,rawSprites=1;
 static int signedX(U v){return ((int)(v&511)+64)%512-64;}
 static void startMotion(U ctrl){
  motionLimit=movingN=atlasY=atlasX=rowHeight=0;
- if(!gpu||rawSprites||(ctrl&0x1007)!=0x1005)return;
+ if((!gpu&&!vkActive)||rawSprites||(ctrl&0x1007)!=0x1005)return;
  /* The static fret targets start with a 32px square near the strike line.
     Highway background tiles use palette 11. Keep them on the LCD. */
  for(int k=0;k<128;k++){
@@ -84,3 +92,7 @@ static void scaleSprites(void){
   if(s==r)d[3074]=cornerMix(s,cornerMix(s,ss));
  }
 }
+
+#if defined(_WIN32) || defined(TEST_VK)
+#include "vkmotion.h"
+#endif

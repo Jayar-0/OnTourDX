@@ -160,7 +160,7 @@ static int run(U*r,U pc,int irq){
  if(irq)goto end;
  U ir[20]={[13]=0x27e3f7c,[14]=0x27e3c00,[17]=0x92};
  frames++;
- if(saveDirty&&frames>=saveDue)flushSave();
+ checkPendingSave(frames);
  if(noFail&&(read4(0x4000000)&0x1007)==0x1005){
   U player=read4(0x20f0d74);
   if(player>=0x20f0000&&player<0x23fff80&&read4(player)==0x20cdf5c&&read4(player+0x30)<0x8000)write4(player+0x30,0x8000);
@@ -218,7 +218,7 @@ int main(int argc,char**argv){
  if(!rom)return 1;
  int ok=bootOriginal(rom);fclose(rom);
 #ifdef _WIN32
- closeDX();endSound();if(wnd)timeEndPeriod(1);
+ vkStop();closeDX();endSound();if(wnd)timeEndPeriod(1);
  if(!ok)MessageBoxW(NULL,L"Choose the original 128 MiB USA YGHE file. The ROM check or the startup test failed.",L"On Tour DX 1.0",MB_OK|MB_ICONERROR);
  else if(stop)MessageBoxW(NULL,L"The game reached an unsupported operation. Please report the last menu or song you used.",L"On Tour DX 1.0",MB_OK|MB_ICONINFORMATION);
 #endif

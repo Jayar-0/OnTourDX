@@ -7,7 +7,7 @@
 #include <assert.h>
 typedef uint32_t U;
 static U frames,ticks;
-static int volume[3]={4,4,4},pressure,practiceSpeed,delayIndex;
+static int volume[3]={4,4,4},practiceSpeed,delayIndex;
 static const int speedPercent[]={100,90,80,75,60,50};
 static unsigned char scratch[65536];
 static U read1(U p){return scratch[p&65535];}

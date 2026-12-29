@@ -67,7 +67,7 @@ static void playArrow(HDC dc,int x,int y,COLORREF col){
  POINT p[3]={{x,y},{x+13,y+9},{x,y+18}};polygon(dc,p,3,col);
 }
 static void launcherLogo(HDC dc){
-#ifdef DX_PRIVATE_LOGO
+#if defined(DX_PRIVATE_LOGO) || defined(DX_LAUNCHER_LOGO)
  /* Average three-by-three samples once, including the transparent edges. */
  enum { W=342,H=330 };
  static U logo[W*H];

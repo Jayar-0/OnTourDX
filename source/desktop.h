@@ -31,7 +31,7 @@ static void windowSize(void){
 static int quitting;
 static int down(int key){return GetAsyncKeyState(key)&0x8000;}
 static LRESULT CALLBACK windowProc(HWND h,UINT msg,WPARAM key,LPARAM data){
- if(msg==WM_DESTROY){quitting=1;return 0;}
+ if(msg==WM_DESTROY){vkStop();vkActive=0;quitting=1;return 0;}
  if(msg==WM_KEYDOWN&&!(data&(1u<<30))){
  if(key==VK_F5){resetHighway();preferences(1);due=0;}
  if(key==VK_F7){endSound();showRecords(h);due=0;}
@@ -55,8 +55,17 @@ static int createWindow(void){
  int scale=GetSystemMetrics(SM_CYSCREEN)>840&&GetSystemMetrics(SM_CXSCREEN)>1160?3:2;
  DWORD style=WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX;
  RECT r={0,0,384*scale,256*scale};AdjustWindowRect(&r,style,0);
- wnd=CreateWindowW(wc.lpszClassName,L"On Tour DX | 1.0.0",style|WS_VISIBLE,CW_USEDEFAULT,CW_USEDEFAULT,r.right-r.left,r.bottom-r.top,NULL,NULL,inst,NULL);
- if(wnd){windowSize();startGL(wnd);}timeBeginPeriod(1);
+ wnd=CreateWindowW(wc.lpszClassName,L"On Tour DX | 1.2.1",style|WS_VISIBLE,CW_USEDEFAULT,CW_USEDEFAULT,r.right-r.left,r.bottom-r.top,NULL,NULL,inst,NULL);
+ if(wnd){
+  windowSize();
+  if(software==2){
+   vkActive=vkInit(wnd);
+   if(!vkActive){
+    vkStop();
+    MessageBoxW(wnd,L"Vulkan is unavailable. Using Software for this session.",L"On Tour DX",MB_OK);
+   }
+  }else startGL(wnd);
+ }timeBeginPeriod(1);
  return wnd!=NULL;
 }
 /* Keep presentation deadlines independent of ARM9 timing and mixing. */
@@ -130,26 +139,45 @@ static int present(void){
  if(app.learning&&app.lesson.step<ACTIONS){
  const wchar_t*names[]={L"Green",L"Red",L"Yellow",L"Blue",L"Strum up",L"Strum down",L"Orange",L"Start",L"Back",L"Whammy"};
  swprintf(title,320,L"Mapping | %ls | F4 skip optional | Esc cancel",names[app.lesson.step]);
- }else swprintf(title,320,L"On Tour DX 1.0.0  |  %ls  |  F1 settings   F3 guitar   F6 mods   F7 records   F8 audio   F11 fullscreen",current()?current()->label:L"Keyboard");
+ }else swprintf(title,320,L"On Tour DX 1.2.1  |  %ls  |  F1 settings   F3 guitar   F6 mods   F7 records   F8 audio   F11 fullscreen",current()?current()->label:L"Keyboard");
  if(wcscmp(old,title)){SetWindowTextW(wnd,title);wcscpy(old,title);}
  if(!IsIconic(wnd)){
  raster();drawExtras();delayDisplay(live);navMarker();
- if(gpu){
+ if(gpu||vkActive){
   if(showFPS||radioMenu())gpuLabels(showFPS?(int)rate:-1,swapLCD,radioMenu());
   static double fraction;
   /* Skip repeat frames first if the audio producer falls behind. */
   int mode=fast||!app.focused||(soundOnline&&dxBuffered()<960)?0:fpsMode;
-  int cap=caps[mode],budget=1;
-  if(mode&&cap){fraction+=stepMs*cap/1000.;budget=(int)fraction;fraction-=budget;}
-  else fraction=0;
+  int cap=caps[mode],budget=frameBudget(mode,stepMs,&fraction);
   uploadUI=1;
   double begin=clockMs();
   for(int part=0;;part++){
 
+   if(vkActive){
+    int ok;
+    if(part){
+     /* A repeat must leave time for the next input and audio update. */
+     double left=due-clockMs()-1.5;
+     if(left<=0||(soundOnline&&dxBuffered()<480))break;
+     ok=vkRepeat((uint64_t)(left*1000000.),w,h,dx,dy,dw,dh,solo,swapLCD,smooth);
+    }
+    else if(dxMenu){
+     composeHD(swapLCD);
+     ok=vkFrame(highImage,2*gxH,gxW,w,h,dx,dy,dw,dh,solo,swapLCD,smooth);
+    }else ok=vkDisplay(pixels,useStage,u16(io+108),w,h,dx,dy,dw,dh,solo,swapLCD,smooth);
+    if(!ok){
+     vkStop();vkActive=visible3=pendingPair=0;
+     MessageBoxW(wnd,L"Vulkan presentation failed. Switching to Software for this session.",L"On Tour DX",MB_OK);
+     break;
+    }
+    if(!vkPresented)break;
+   }else{
    if(solo){gBindFramebuffer(FB,0);glDisable(GL_SCISSOR_TEST);glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT);glEnable(GL_SCISSOR_TEST);glScissor(dx,h-dy-dh,dw,dh);}
    gpuScreen(dx-(solo&&swapLCD?dw:0),h-dy-dh,solo?2*dw:dw,dh,swapLCD,smooth);
    if(solo)glDisable(GL_SCISSOR_TEST);
-   SwapBuffers(glDC);recordSwap();
+   SwapBuffers(glDC);
+   }
+   recordSwap();
    uploadUI=0;
    if(!mode||(cap&&part+1>=budget))break;
    double at=clockMs();

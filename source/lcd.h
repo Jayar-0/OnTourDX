@@ -35,8 +35,8 @@ static void raster(void){
  else {id=v[base+(tile&1023)*32+ty*4+tx/2]>>((tx&1)*4)&15;if(id)id+=16*(tile>>12);}
  }}
  int overlay=render3D()&&!s&&visible3&&(ctrl&0x108)==0x108;
- if(!s&&(gpu||hd||customStage))useStage[(255-x)*192+y]=overlay;
- U solid=(!hd&&!gpu&&overlay)?stage[y*256+x]:0;
+ if(!s&&(gpu||vkActive||hd||customStage))useStage[(255-x)*192+y]=overlay;
+ U solid=(!hd&&!gpu&&!vkActive&&overlay)?stage[y*256+x]:0;
  screen[(255-x)*384+y]=(solid&32768)?rgb(solid,bright):colors[id];
  }
  if(!(ctrl&0x1000))continue;
@@ -56,7 +56,7 @@ static void raster(void){
  if(!col)continue;
  if(!(a&8192))col+=16*(t>>12);
  if(layer){atlas[layer->tex+(w-1-x)*512+y]=0xff000000u|colors[256+col];continue;}
- if(!s&&(gpu||hd||customStage))useStage[(255-X)*192+Y]=0;
+ if(!s&&(gpu||vkActive||hd||customStage))useStage[(255-X)*192+Y]=0;
  screen[(255-X)*384+Y]=colors[256+col];
  }}
  }drawDX();}

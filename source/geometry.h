@@ -49,6 +49,10 @@ static U texel3(float u,float v,U plain){
  return 32768|p[0]|(p[1]<<8);
 }
 #include "gpu.h"
+static int vkActive;
+#if defined(_WIN32) || defined(TEST_VK)
+#include "vkstage.h"
+#endif
 static float low3(float a,float b,float c){return a<b?(a<c?a:c):(b<c?b:c);}
 static U blend3(U src,U dst,U a){
  if(a>=31)return src;
@@ -63,6 +67,9 @@ static void triangle3(Point3 a,Point3 b,Point3 c){
  int x0=(int)low3(a.x,b.x,c.x),x1=-(int)low3(-a.x,-b.x,-c.x);
  int y0=(int)low3(a.y,b.y,c.y),y1=-(int)low3(-a.y,-b.y,-c.y);
  if(x0<0)x0=0;if(x1>=gxW)x1=gxW-1;if(y0<0)y0=0;if(y1>=gxH)y1=gxH-1;
+#if defined(_WIN32) || defined(TEST_VK)
+ if(vkActive){vkTriangle(a,b,c,x0,x1,y0,y1);return;}
+#endif
  for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++){
   float sx=x+.5f-a.x,sy=y+.5f-a.y;
   float j=(sx*ey-sy*ex)/det,k=(sy*dx-sx*dy)/det,i=1-j-k;
@@ -176,6 +183,9 @@ static void command3(U op,U*p){
  case 43:palette3=v;break;
  case 64:prim=v&3;nvert=0;break;
  case 80:{
+#if defined(_WIN32) || defined(TEST_VK)
+ if(vkActive){vkStageSwap();break;}
+#endif
 #if defined(_WIN32) || defined(TEST_GL)
  if(gpu){gpuSwap();break;}
 #endif
@@ -215,6 +225,9 @@ static void setRenderSize(void){
  static const int sizes[]={256,1440,540,720,1080};
  int w=sizes[hd];
  if(gxW==w)return;
+#if defined(_WIN32) || defined(TEST_VK)
+ triCountVK=texBytesVK=0;
+#endif
  gxW=w;gxH=w*3/4;gxN=gxW*gxH;
  pendingPair=visible3=0;
 #if defined(_WIN32) || defined(TEST_GL)

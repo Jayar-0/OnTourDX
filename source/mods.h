@@ -20,6 +20,8 @@ static U assistedControls(U held){
   int y=256-signedX(h)-(type==10?8:16),lane=(a&255)/36;
   if(lane<4&&y>=224&&y<=230)notes|=1u<<lane;
  }
+ /* A whammied sustain can move its head back across the hit line. */
+ if(notes&&notes==frets&&sustaining())notes=0;
  if(notes&&frames-last>9){last=frames;frets=notes;}
  if(autoMode==2)held=(held&~15u)|(frames-last<180?frets:0);
  if(frames==last&&(held&15)==notes)held|=ACT(PICK_DOWN);

@@ -1,8 +1,22 @@
 #include <stdlib.h>
 /* Linux-only regression test. No ROM required. */
-#define main unusedRomMain
-#include "runtime.c"
-#undef main
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+typedef uint32_t U;
+static U grip,keys,note,trackType=0x20db8a0;
+static int pressure;
+static U read4(U a){
+ switch(a){
+ case 0x20f0d74:return 0x2100000;
+ case 0x2100000:return 0x20cdf5c;
+ case 0x2100000-0x68:return 0x2200000;
+ case 0x2200000:return trackType;
+ case 0x2200064:return note;
+ default:return 0;
+ }
+}
+#include "input.h"
 #include <assert.h>
 int main(void){
  for(int axis=0;axis<6;axis++)for(int sign=-1;sign<=1;sign+=2){
@@ -31,22 +45,19 @@ int main(void){
  playSample(&pad,1|ACT(PICK_UP),0);
  for(int i=0;i<4;i++)assert(nextSwipe());
  playSample(&pad,1,100);assert(pressure==100&&nextSwipe()==0&&pad.strokes==1);
- int diff=0;
- for(int i=0;i<48000;i++){
-  int x=(int)(12000*sin(6.28318530718*i*440/48000));
-  int y=bendLead(x,i<12000||i>32000?0:100);
-  if(i<12000||i>45000)assert(x==y);
-  else if(i>15000&&i<31000&&abs(y-x)>100)diff++;
- }
- assert(diff>14000);clearHeld(&pad);assert(!pressure);
- int prev=0,cycles=0;
- for(int i=0;i<60000;i++){
-  int x=(int)(12000*sin(6.28318530718*i*440/48000));
-  int y=bendLead(x,100);
-  if(i>=12000&&prev<=0&&y>0)cycles++;
-  prev=y;
- }
- printf("Full bend on a 440 Hz test tone: %d Hz\n",cycles);
- assert(cycles>350&&cycles<390);
- puts("PASS  All 6 axes in both directions, full range, one strum, pitch change and dry return");
+ note=0x2200400;
+ U first=nextSwipe(),second=nextSwipe();
+ assert(first&&second&&first!=second&&(first&4095)==(second&4095));
+ playSample(&pad,1,0);assert(!nextSwipe());
+ playSample(&pad,1,50);assert(nextSwipe()==first);
+ assert(nextSwipe()!=second);
+ playSample(&pad,1|ACT(PICK_DOWN),100);
+ assert(!nextSwipe()&&!nextSwipe());
+ for(int i=0;i<4;i++)assert(nextSwipe());
+ assert(pad.strokes==2);
+ trackType=0;assert(!nextSwipe());
+ trackType=0x20db8a0;assert(nextSwipe());
+ playSample(&pad,0,100);assert(!nextSwipe());
+ clearHeld(&pad);assert(!pressure&&!barPhase&&!penGap);
+ puts("PASS  Six axes, sustain gating, horizontal gesture, re-strum and release");
 }

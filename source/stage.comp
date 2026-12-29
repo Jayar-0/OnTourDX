@@ -1,0 +1,126 @@
+#version 450
+// A single device-local arena holds the upload, two retained passes and output.
+layout(local_size_x=8,local_size_y=8) in;
+layout(std430,binding=0) buffer Arena {uint m[];};
+layout(push_constant) uniform Settings {uint w,h,op,flip,bright,tiles,indices,valid;} pc;
+const uint BG=3145728u, ST=BG+1555200u, OUT=ST+1555200u;
+uint byteAt(uint x){return (m[x>>2]>>((x&3u)*8u))&255u;}
+int wrapUV(int x,int n,uint rep,uint mirror){
+ if(rep==0u)return clamp(x,0,n-1);
+ if(mirror!=0u&&(x&n)!=0)x=~x;
+ return x&(n-1);
+}
+uint texel(uint t,uint pal,vec2 uv,uint plain,out uint alpha){
+ alpha=31u;
+ uint fmt=(t>>26)&7u;
+ if(fmt==0u)return plain|32768u;
+ int w=8<<((t>>20)&7u),h=8<<((t>>23)&7u);
+ int x=wrapUV(int(floor(uv.x)),w,t&65536u,t&262144u);
+ int y=wrapUV(int(floor(uv.y)),h,t&131072u,t&524288u);
+ uint j=uint(x+y*w),off=(t&65535u)*8u,k;
+ if(fmt==7u)return (m[(off+2u*j)>>2]>>((j&1u)*16u))&65535u;
+ if(fmt==2u)k=(byteAt(off+j/4u)>>(2u*(j%4u)))&3u;
+ else if(fmt==3u)k=(byteAt(off+j/2u)>>(4u*(j%2u)))&15u;
+ else if(fmt==5u)return 0u;
+ else {
+  k=byteAt(off+j);
+  if(fmt==1u){alpha=(k>>5)*31u/7u;k&=31u;}
+  if(fmt==6u){alpha=k>>3;k&=7u;}
+ }
+ if(k==0u&&(t&(1u<<29))!=0u&&fmt>=2u&&fmt<=4u)return 0u;
+ uint pos=((pal&8191u)*(fmt==2u?8u:16u)+2u*k)&65535u;
+ return 32768u|((m[655360u+(pos>>2)]>>((pos&2u)*8u))&65535u);
+}
+uint blend(uint a,uint b,uint f){
+ if(f>=31u)return a;
+ uint col=32768u;
+ for(uint i=0u;i<=10u;i+=5u)col|=((((a>>i)&31u)*f+((b>>i)&31u)*(31u-f)+15u)/31u)<<i;
+ return col;
+}
+vec3 triple(uint p){return uintBitsToFloat(uvec3(m[p],m[p+7],m[p+14]));}
+uint shade(uvec2 xy){
+ uint tile=(xy.y>>4)*((pc.w+15u)>>4)+(xy.x>>4);
+ float depth=1e6;
+ uint color=0u,total=0u;
+ uint end=m[pc.tiles+tile+1];
+ for(uint it=m[pc.tiles+tile];it<end;it++){
+  uint p=671744u+m[pc.indices+it]*24u;
+  vec3 x=triple(p),y=triple(p+1);
+  float dx=x.y-x.x,dy=y.y-y.x,ex=x.z-x.x,ey=y.z-y.x;
+  float sx=float(xy.x)+.5-x.x,sy=float(xy.y)+.5-y.x;
+  float det=dx*ey-dy*ex;
+  float j=(sx*ey-sy*ex)/det,k=(sy*dx-sx*dy)/det;
+  vec3 b=vec3(1-j-k,j,k);
+  if(any(lessThan(b,vec3(0))))continue;
+  float z=dot(triple(p+2),b);
+  if(z>=depth)continue;
+  vec2 uv=vec2(dot(triple(p+4),b),dot(triple(p+5),b))/dot(triple(p+3),b);
+  uint a,poly=m[p+23],c=texel(m[p+21],m[p+22],uv,m[p+6],a);
+  uint op=(a*((poly>>16)&31u)+15u)/31u;
+  if((c&32768u)==0u||op==0u)continue;
+  if(op==31u||(poly&2048u)!=0u)depth=z;
+  uint weight=(total*(31u-op)+15u)/31u;
+  total=weight+op;
+  color=weight!=0u?blend(c,color,(op*31u+total/2u)/total):c;
+ }
+ return color|(total<<16);
+}
+uint rgb(uint c){
+ uint outc=0u,l=min(pc.bright&31u,16u);
+ for(int i=0;i<3;i++){
+  uint v=c&31u;c>>=5;
+  if((pc.bright>>14)==1u)v+=(31u-v)*l/16u;
+  if((pc.bright>>14)==2u)v-=v*l/16u;
+  outc=outc*256u+v*255u/31u;
+ }
+ return outc;
+}
+// LCD and sprite pixels are packed BGRA. Keep alpha premultiplied.
+uint overlay(uint base,uvec2 xy){
+ vec2 p=(vec2(xy)+.5)*vec2(192.,256.)/vec2(pc.h,pc.w);
+ vec3 color=unpackUnorm4x8(base).rgb;
+ if(pc.tiles!=0u&&p.y>=117.&&p.y<222.){
+  float pitch=mix(5.12+.13*117.,5.12+.13*222.,(p.y-117.)/105.);
+  float lane=(p.x-96.)/pitch+2.;
+  if(lane>=0.&&lane<4.&&fract(lane)>=.02&&fract(lane)<.98){
+   const vec3 tint[6]=vec3[6](vec3(.06,.20,.42),vec3(.32,.08,.45),vec3(.04,.6,.16),
+      vec3(.85,.05,.07),vec3(.95,.67,.03),vec3(.06,.3,1.));
+   int style=pc.tiles==3u?2+int(lane):int(pc.tiles)-1;
+   color=mix(color,tint[style].bgr,pc.tiles==3u?.28:.55);
+  }
+ }
+ if(pc.indices!=0u){
+  uint row=110592u+xy.y;
+  for(uint i=m[row];i<m[row+1u];i+=5u){
+   float left=uintBitsToFloat(m[i]),right=uintBitsToFloat(m[i+1u]);
+   if(p.x<left||p.x>=right)continue;
+   vec2 uv=vec2(uintBitsToFloat(m[i+2u])+(p.x-left)*uintBitsToFloat(m[i+4u]),uintBitsToFloat(m[i+3u]));
+   uvec2 t=uvec2(floor(uv));
+   uint k=pc.indices+t.y*1536u+t.x;
+   vec2 f=fract(uv);
+   vec4 a=mix(unpackUnorm4x8(m[k]),unpackUnorm4x8(m[k+1]),f.x);
+   vec4 b=mix(unpackUnorm4x8(m[k+1536]),unpackUnorm4x8(m[k+1537]),f.x);
+   vec4 sprite=mix(a,b,f.y);
+   color=sprite.rgb+color*(1.-sprite.a);
+  }
+ }
+ return packUnorm4x8(vec4(color,1.));
+}
+void main(){
+ uvec2 xy=gl_GlobalInvocationID.xy;
+ if(pc.op==3u){
+  if(xy.x>=pc.h||xy.y>=pc.w)return;
+  uint row=(2u*xy.y+1u)*128u/pc.w,u=(2u*xy.x+1u)*96u/pc.h;
+  uint i=row*384u+u,base=OUT+xy.y*2u*pc.h+xy.x;
+  uint c=(pc.valid!=0u&&byteAt(393216u+row*192u+u)!=0u)?m[ST+xy.x*pc.w+pc.w-1u-xy.y]:0u;
+  uint left=((c&32768u)!=0u?rgb(c):m[i])|0xff000000u;
+  m[base+pc.flip*pc.h]=(pc.tiles|pc.indices)!=0u?overlay(left,xy):left;
+  m[base+(1u-pc.flip)*pc.h]=m[i+192]|0xff000000u;
+  return;
+ }
+ if(xy.x>=pc.w||xy.y>=pc.h)return;
+ uint idx=xy.y*pc.w+xy.x,c=shade(xy);
+ if(pc.op==1u)m[BG+idx]=c!=0u?blend(c,32768u,c>>16):0u;
+ else if(pc.op==2u)m[ST+idx]=c!=0u?blend(c,m[BG+idx],c>>16):m[BG+idx];
+ else m[ST+idx]=c;
+}

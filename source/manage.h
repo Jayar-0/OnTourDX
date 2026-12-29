@@ -8,7 +8,14 @@ static void backupSaves(void){
     !makesPath(dest,root,key)||!CreateDirectoryW(dest,NULL)||!makesPath(sub,dataDir,L"Saves")){
   note(L"Cannot create backup folder.");return;
  }
- if(running)flushSave();
+ if(running){
+  flushSave();
+  if(saveDirty){
+   RemoveDirectoryW(dest);
+   MessageBoxW(config,L"Backup paused. The latest progress could not be saved. Check free space and folder access, then try again.",L"On Tour DX",MB_OK|MB_ICONWARNING);
+   return;
+  }
+ }
  const wchar_t*ext[]={L"sav",L"bak",L"sav.plays"};
  for(int slot=1;slot<=3;slot++)for(int mod=0;mod<2;mod++)for(int j=0;j<3;j++){
   swprintf(key,64,L"YGHE-%d%ls.%ls",slot,mod?L"-mods":L"",ext[j]);
@@ -22,7 +29,7 @@ static void backupSaves(void){
 static void preset(int slot,int write){
  int*list[50];int capsV[50],n=0;
  for(int i=0;i<12;i++){
-  list[n]=values[i];capsV[n++]=((int[]){1,6,1,1,1,1,4,1,5,1,7,3})[i];
+  list[n]=values[i];capsV[n++]=((int[]){1,6,1,1,1,1,4,2,5,1,7,3})[i];
  }
  for(int i=1;i<14;i++){list[n]=modValue[i];capsV[n++]=modCount[i]-1;}
  for(int i=0;i<6;i++){list[n]=v1Opt[i];capsV[n++]=v1Max[i];}

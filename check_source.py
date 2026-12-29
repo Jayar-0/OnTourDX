@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parent
 files = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
 deny = set(".nds .sav .bak .plays .lock .bin .dat .ini .raw .obj .o .pdb .exe .dll .res .zip .7z .tmp .log .mp4 .wav .ogg .flac .mp3 .mid .midi .chart .s .bgra .pyc".split())
 generated = set("boot.h arena.h init.h ipc.h peer.h main.h service.h flow14.json flow16.json".split())
-assets = {"art/version.rc"}
+assets = {"art/version.rc", "art/mark.ico", "art/launcher.zlib"}
 private = []
 for file in filter(None, files):
     path = PurePosixPath(file.lower())

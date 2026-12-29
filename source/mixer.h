@@ -90,30 +90,6 @@ static void submit(short*pcm,U count){
  if(frames%60==0){fprintf(stderr,"audio %u rms %.2f clips %u active %u\n",frames,sqrt(energy/96280.),clips,nonzero);energy=clips=nonzero=0;}
 }
 #endif
-/* Two overlapping, variable-delay taps bend the lead stem without
-   slowing the original timer, the backing stream or the note chart. */
-static int bendLead(int x,int amount){
- static float phase,drive,wet;
- static int hist[4096];static U at;
- hist[at&4095]=x;
- /* Follow the analog bar quickly. Keep small bends partly dry so
-    tiny excursions cannot jump abruptly to a delayed signal. */
- drive+=(amount*.01f-drive)*.006f;
- float target=drive<.125f?drive*8.f:1.f;
- wet+=(target-wet)*.004f;
- int out=x;
- if(wet>.001f){
-  phase+=drive*.159104f;if(phase>=1536.f)phase-=1536.f;
-  float a=phase,b=a+768.f;if(b>=1536.f)b-=1536.f;
-  U ia=(U)a,ib=(U)b;
-  float va=hist[(at-ia)&4095]+(a-ia)*(hist[(at-ia-1)&4095]-hist[(at-ia)&4095]);
-  float vb=hist[(at-ib)&4095]+(b-ib)*(hist[(at-ib-1)&4095]-hist[(at-ib)&4095]);
-  float f=1.f-fabsf(a-768.f)/768.f;
-  f=f*f*(3.f-2.f*f);
-  out=(int)(x+wet*(va*f+vb*(1.f-f)-x));
- }
- at++;return out;
-}
 static void mixFrame(void){
  static U part,prevTick;
  U elapsed=ticks-prevTick;prevTick=ticks;
@@ -139,7 +115,6 @@ static void mixFrame(void){
    int diff=level*256-v->gain;
    v->gain+=clampi(diff,-384,384);
    int x=(sample*v->gain)/32768;
-   if(i==9&&v->fmt==1)x=bendLead(x,pressure);
    x=x*volume[i==9&&v->fmt==1?0:i==10&&v->fmt==1?1:2]/4;
    mix[k*2]+=x*(127-(int)v->pan)/128;mix[k*2+1]+=x*(int)v->pan/128;
   }

@@ -11,6 +11,13 @@ static int volume[3]={4,4,4};
 static int assisted(void){return unlockAll||noFail||autoMode||practiceSpeed||autoPower;}
 static int diskEnabled,saveWarning,saveValid,saveDirty;
 static U saveDue;
+static B verifiedSave[512];
+/* A later EEPROM write may start before we can get the last one on disk.
+   Only replace this snapshot after the game finishes verification. */
+static void queueSave(U now){
+ memcpy(verifiedSave,saveMemory,sizeof verifiedSave);
+ saveDirty=1;saveDue=now+2;
+}
 typedef struct {char magic[8];U sum;B data[512];} Record;
 static Record previous;
 static U saveSum(const B*p){
@@ -50,10 +57,10 @@ static int commitRecord(const Record*r,int kind){
  if(fclose(f))ok=0;
  return ok&&replaceFile(tmp,p);
 }
-static int storeSave(void){
+static int storeSave(const B *data){
  if(!diskEnabled)return 0;
  Record next={{'D','X','3','1','Y','G','H','E'},0,{0}};
- memcpy(next.data,saveMemory,512);next.sum=saveSum(next.data);
+ memcpy(next.data,data,512);next.sum=saveSum(next.data);
  if(saveValid&&memcmp(&previous,&next,sizeof next)==0)return 1;
  if(!commitRecord(saveValid?&previous:&next,1)||!commitRecord(&next,0))return 0;
  previous=next;saveValid=1;return 1;
@@ -67,7 +74,11 @@ static int loadSave(void){
  int mod=assisted(),r=readRecord(mod,0,&previous);
  if(r!=1){
   int b=readRecord(mod,1,&previous);
-  if(b==1){r=1;saveWarning=2;}
+  if(b==1){
+   r=1;saveWarning=2;
+   /* Restore only the primary under the profile lock. Keep the backup. */
+   commitRecord(&previous,0);
+  }
   else if(r<0||b<0)return 0;
  }
  if(!r&&mod){
@@ -78,5 +89,14 @@ static int loadSave(void){
  diskEnabled=1;return 1;
 }
 static void flushSave(void){
- if(saveDirty&&diskEnabled){if(!storeSave())saveWarning=1;saveDirty=0;}
+ if(!saveDirty||!diskEnabled)return;
+ if(!storeSave(verifiedSave)){saveWarning=1;return;}
+ saveDirty=0;
+ if(saveWarning==1)saveWarning=0;
+}
+static void checkPendingSave(U now){
+ if(saveDirty&&(int32_t)(now-saveDue)>=0){
+  flushSave();
+  if(saveDirty)saveDue=now+120;
+ }
 }

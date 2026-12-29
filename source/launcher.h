@@ -60,7 +60,7 @@ static void preferences(int save){
  }
  for(int i=0;i<12;i++){
   if(save){swprintf(buf,40,L"%d",*values[i]);WritePrivateProfileStringW(L"Video",fields[i],buf,prefs);}
-  else {U v=GetPrivateProfileIntW(L"Video",fields[i],*values[i],prefs);*values[i]=i==1?(v>=1&&v<=6?v:3):i==6?(v<=4?v:0):i==8?(v<=5?v:0):i==10?(v<8?v:0):i==11?(v<4?v:0):!!v;}
+  else {U v=GetPrivateProfileIntW(L"Video",fields[i],*values[i],prefs);*values[i]=i==1?(v>=1&&v<=6?v:3):i==6?(v<=4?v:0):i==7?(v<=2?v:0):i==8?(v<=5?v:0):i==10?(v<8?v:0):i==11?(v<4?v:0):!!v;}
  }
  if(save){
   WritePrivateProfileStringW(L"Discord",L"SongTitle",shareTitle?L"1":L"0",prefs);
@@ -127,14 +127,15 @@ static void activate(int k){
   int j=k-27;
   if(!running||(j>=5&&j!=11))*modValue[j]=cycle(*modValue[j],modCount[j]);
  }
- if((k==22||k==23)&&(running?gpu:!software)){
+ if((k==22||k==23)&&(running?(gpu||vkActive):software!=1)){
   if(rawSprites)rawSprites=0;
   else if(k==22)speedIndex=cycle(speedIndex,8);
   else highway=cycle(highway,4);
  }
- if(k==21&&(running?gpu:!software))rawSprites=!rawSprites;
- if(k==20&&(running?gpu:!software))fpsMode=cycle(fpsMode,6);
- if(k==19&&!running)software=!software;
+ if(k==21&&(running?(gpu||vkActive):software!=1))rawSprites=!rawSprites;
+ if(k==20&&(running?(gpu||vkActive):software!=1))fpsMode=cycle(fpsMode,6);
+ /* Saved values are 0 OpenGL, 1 Software, 2 Vulkan. Cycle in reverse order. */
+ if(k==19&&!running)software=(software+3-direction)%3;
  if(k>=3&&k<=9){
   int*p=values[k-3];
   *p=k==4?cycle(*p-1,6)+1:k==9?(direction>0?((int[]){2,0,3,4,1})[hd]:((int[]){1,4,0,2,3})[hd]):!*p;
@@ -159,7 +160,7 @@ static void activate(int k){
  if(k==47){preferences(1);note(validPrefs&&plainFile(prefs)?L"Settings saved.":L"Check the settings folder.");}
  if(k==59)resetHighway();
  if((k==60||k==61)&&!running){
-  resetHighway();software=0;quietStage=0;full=1;hd=k==60?3:1;fpsMode=k==60?0:4;showFPS=1;
+  resetHighway();if(software!=2)software=0;quietStage=0;full=1;hd=k==60?3:1;fpsMode=k==60?0:4;showFPS=1;
  }
  if(k==63&&pickLocal(stagePath,L"Choose a 24-bit BMP",L"Bitmap image (*.bmp)\0*.bmp\0\0")){
   HBITMAP b=LoadImageW(NULL,stagePath,IMAGE_BITMAP,192,256,LR_LOADFROMFILE|LR_CREATEDIBSECTION);
@@ -340,7 +341,7 @@ static int configure(int live,int page){
  RECT r={0,0,UIW,UIH},screen;AdjustWindowRect(&r,style,0);SystemParametersInfoW(SPI_GETWORKAREA,0,&screen,0);
  int w=r.right-r.left,h=r.bottom-r.top,mw=screen.right-screen.left,mh=screen.bottom-screen.top;
  if(w>mw)w=mw;if(h>mh)h=mh;
- config=CreateWindowW(L"DXUltimate10",L"On Tour DX   /   1.0.0",style,screen.left+(mw-w)/2,screen.top+(mh-h)/2,w,h,NULL,NULL,inst,NULL);
+ config=CreateWindowW(L"DXUltimate10",L"On Tour DX   /   1.2.1",style,screen.left+(mw-w)/2,screen.top+(mh-h)/2,w,h,NULL,NULL,inst,NULL);
  if(!config)return 0;
  if(!live)DragAcceptFiles(config,TRUE);
  ShowWindow(config,SW_SHOW);SetForegroundWindow(config);SetTimer(config,1,25,NULL);
