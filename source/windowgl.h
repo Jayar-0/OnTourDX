@@ -36,7 +36,7 @@ static void gpuLabels(int fps,int flip,int radio){
  memcpy(bits,pixels,sizeof pixels);
  if(radio){
   RECT r={193,66,383,194};FillRect(dc,&r,GetStockObject(BLACK_BRUSH));
-  DrawTextW(dc,L"DS wireless unavailable\nUse Exit to return",-1,&r,DT_CENTER);
+  DrawTextW(dc,L"Connect in launcher\nUse Exit to return",-1,&r,DT_CENTER);
  }
  if(fps>=0){
   wchar_t t[32];swprintf(t,32,L" %d FPS ",fps);

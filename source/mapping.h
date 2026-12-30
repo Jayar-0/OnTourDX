@@ -60,7 +60,7 @@ static void detectRest(Bindings *b,int value){
 static const int sequence[ACTIONS]={GREEN_F,RED_F,YELLOW_F,BLUE_F,PICK_UP,PICK_DOWN,ORANGE_F,GO_START,GO_BACK,WHAMMY};
 typedef struct {
  Bindings map;
- int step,release,duplicate,axis,best;
+ int backOnly,step,release,duplicate,axis,best;
  uint64_t prior,waitFor;
  RawPad neutral;
 } Lesson;
@@ -71,7 +71,7 @@ static void beginLesson(Lesson *l,RawPad sample){
  l->prior=physicalMask(sample);l->axis=-1;l->neutral=sample;
 }
 static void skipOptional(Lesson *l,RawPad sample){
- if(l->step<6||l->step>=ACTIONS)return;
+ if(l->backOnly||l->step<6||l->step>=ACTIONS)return;
  if(sequence[l->step]==WHAMMY){l->map.whammy=-1;l->map.rest=l->map.full=0;}
  l->step++;
  l->duplicate=0;l->prior=physicalMask(sample);l->neutral=sample;
@@ -104,5 +104,5 @@ static void learn(Lesson *l,RawPad sample){
  while(!(fresh&PHYSICAL(key)))key++;
  l->release=1;l->waitFor=PHYSICAL(key);
  for(int i=0;i<DIGITAL_COUNT;i++)if(l->map.code[i]==key){l->duplicate=1;return;}
- l->duplicate=0;l->map.code[action]=key;l->step++;
+ l->duplicate=0;l->map.code[action]=key;l->step=l->backOnly?ACTIONS:l->step+1;
 }

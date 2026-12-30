@@ -27,7 +27,7 @@ static U saveSum(const B*p){
 typedef wchar_t Path[640];
 static HANDLE profileLock=INVALID_HANDLE_VALUE;
 static int pathFor(Path path,int mod,int kind){
- DWORD n=GetEnvironmentVariableW(L"LOCALAPPDATA",path,530);
+ DWORD n=playerRoot(path,530);
  if(!n||n>=530)return 0;
  wcscat(path,L"\\OnTourPC");CreateDirectoryW(path,NULL);
  wcscat(path,L"\\Saves");CreateDirectoryW(path,NULL);

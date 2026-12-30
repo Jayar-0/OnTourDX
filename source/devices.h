@@ -73,7 +73,7 @@ static int readPad(const Device *d,RawPad *out){
 }
 static int profilePath(const Device *d,wchar_t *path,int create){
  wchar_t dir[600];
- DWORD n=GetEnvironmentVariableW(L"LOCALAPPDATA",dir,540);
+ DWORD n=playerRoot(dir,540);
  if(!d||!n||n>=540)return 0;
  wcscat(dir,L"\\OnTourPC");
  if(create&&!CreateDirectoryW(dir,NULL)&&GetLastError()!=ERROR_ALREADY_EXISTS)return 0;
@@ -171,7 +171,8 @@ static void finishLesson(void){
 }
 static void pollDevice(ULONGLONG now){
  if(!app.focused)return;
- if(now>=app.scanAt){
+ /* Keep device enumeration off the song path. */
+ if(now>=app.scanAt&&(!wndPlaying||!playing()||!current())){
   findPads();
   app.scanAt=now+1300;
  }

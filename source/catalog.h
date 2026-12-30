@@ -23,7 +23,7 @@ static void directories(void){
  wchar_t *p=n&&n<PATH_LEN?wcsrchr(baseDir,L'\\'):NULL;
  if(p)*p=0;else baseDir[0]=0;
  wchar_t dir[PATH_LEN]={0};
- n=GetEnvironmentVariableW(L"LOCALAPPDATA",dir,PATH_LEN);
+ n=playerRoot(dir,PATH_LEN);
  if(n&&n<PATH_LEN&&makesPath(dataDir,dir,L"OnTourPC")){
   CreateDirectoryW(dataDir,NULL);makesPath(keyFile,dataDir,L"paths-v1.dat");
  }

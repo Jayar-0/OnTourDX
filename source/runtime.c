@@ -18,6 +18,8 @@ extern int bootOriginal(FILE*);
 static U *cur,svc,saved,back,frames,reads,stop;
 static B *io,video[0xb00000],sector[512];
 static FILE*rom;
+#include "direct.h"
+static U wm;
 #define F ((B*)(cur+16))
 U ABI getPS(void){return cur[17]|(U)F[0]<<31|F[1]<<30|F[2]<<29|F[3]<<28;}
 void ABI setPS(U v,U mask){
@@ -40,6 +42,18 @@ static B*mem(U a){
  return NULL;
 }
 static U touch,keys=1023,grip=255;
+#ifdef _WIN32
+static int launcherManaged(void){
+ wchar_t flag[3];
+ return GetEnvironmentVariableW(L"RECOMPLAUNCHER",flag,3)==1&&flag[0]=='1';
+}
+static DWORD playerRoot(wchar_t *out,DWORD size){
+ DWORD n=GetEnvironmentVariableW(L"RECOMPLAUNCHER_DATA",out,size);
+ if(n||launcherManaged())return n;
+ return GetEnvironmentVariableW(L"LOCALAPPDATA",out,size);
+}
+static int straightToGame;
+#endif
 #include "profiles.h"
 static U sp3,projectLevel; static U gxirq;static U dst,cardirq;static U pos=512,ticks,lastIO,packet;
 static U get(U a,U n){
@@ -78,7 +92,7 @@ static void put(U a,U v,U n){
  memcpy(p,&v,n);
  if(a>>24!=4)return;
  if(a>=0x4000400&&a<=0x4000540&&n==4&&render3D())port3(a,v);
- if(a==0x4000188){if((v&31)==11)pendingSave=v;packet=v;if((v&31)==7&&(v>>6))soundCommands(v>>6);}
+ if(a==0x4000188){if(net.ready&&(v&31)==10)wm=v>>6;if((v&31)==11)pendingSave=v;packet=v;if((v&31)==7&&(v>>6))soundCommands(v>>6);}
  if(a==0x40001a4&&v>>31){
  if(io[0x1a8]==0xb8){U id=0x7fc2;memcpy(sector+508,&id,4);pos=508;}
  else if(io[0x1a8]==0xb7){
@@ -108,7 +122,9 @@ static void put(U a,U v,U n){
 void ABI write1(U a,U v){put(a,v,1);}
 void ABI write2(U a,U v){put(a&~1,v,2);}
 void ABI write4(U a,U v){put(a&~3,v,4);}
+#include "radio_bridge.h"
 #include "lcd.h"
+#include "hitguide.h"
 #include "input.h"
 #include "navigation.h"
 #include "mods.h"
@@ -129,6 +145,7 @@ static int run(U*r,U pc,int irq){
  if(cardirq&&!irq){cardirq=0;U ir[20]={[13]=0x27e3f7c,[14]=0x27e3c00,[17]=0x92};U cb=read4(0x27e0000+19*4);if(!run(ir,cb,1))return 0;cur=r;continue;}
  if((packet&0xffff003f)==0x40400008&&!irq){packet=0;U ir[20]={8,0x300e400,[13]=0x27e3f7c,[14]=0x27e3c00,[17]=0x92};if(!run(ir,read4(0x20e369c+32),1))return 0;cur=r;}
  if(packet==0xc0000006&&!irq){if(read2(0x20e9f94)&&!read4(0x20e9f84)){write4(0x20e9f84,65536);write4(0x20e9f90,65536);}write2(0x27fffaa,touch);write2(0x27fffac,touch>>16);packet=0;U ir[20]={6,0x3008000,[13]=0x27e3f7c,[14]=0x27e3c00,[17]=0x92};U cb=read4(0x20e369c+24);if(!run(ir,cb,1))return 0;cur=r;}
+#include "wm.h"
  /* Finish an exhausted reader when the stopped stream is still busy. */
  if(pc==0x202528c&&!irq&&r[2]>=0x2004000&&r[2]<0x23fffc0&&read1(r[2]+0x3a)&&!read1(r[2]+0x3b)){
   U ir[20]={[13]=0x27e3f7c,[14]=0x27e3c00,[17]=0x92};
@@ -160,6 +177,7 @@ static int run(U*r,U pc,int irq){
  if(irq)goto end;
  U ir[20]={[13]=0x27e3f7c,[14]=0x27e3c00,[17]=0x92};
  frames++;
+ if(net.ready){write4(0x27fff8c,read4(0x27fff8c)|1024);radioTick();}
  checkPendingSave(frames);
  if(noFail&&(read4(0x4000000)&0x1007)==0x1005){
   U player=read4(0x20f0d74);
@@ -207,9 +225,11 @@ int WINAPI wWinMain(HINSTANCE h,HINSTANCE prev,PWSTR cmd,int show){
    if(!n||n>=PATH_LEN)*gameFile=0;
   }
  }
+ straightToGame=argv&&argc>2&&!wcscmp(argv[2],L"--play")&&gameFile[0];
  if(argv)LocalFree(argv);
- if(!configure(0,HOME)){closeDX();return 0;}
+ if(!configure(0,HOME)){netStop();steamQuit();closeDX();return checkUpdates?71:0;}
  rom=_wfopen(gameFile,L"rb");
+ startSteamIO();
  if(!rom){MessageBoxW(NULL,L"Cannot open this game file.",L"On Tour DX",MB_OK|MB_ICONERROR);return 1;}
 #else
 int main(int argc,char**argv){
@@ -218,7 +238,7 @@ int main(int argc,char**argv){
  if(!rom)return 1;
  int ok=bootOriginal(rom);fclose(rom);
 #ifdef _WIN32
- vkStop();closeDX();endSound();if(wnd)timeEndPeriod(1);
+ netStop();steamQuit();vkStop();closeDX();endSound();if(wnd)timeEndPeriod(1);
  if(!ok)MessageBoxW(NULL,L"Choose the original 128 MiB USA YGHE file. The ROM check or the startup test failed.",L"On Tour DX 1.0",MB_OK|MB_ICONERROR);
  else if(stop)MessageBoxW(NULL,L"The game reached an unsupported operation. Please report the last menu or song you used.",L"On Tour DX 1.0",MB_OK|MB_ICONINFORMATION);
 #endif

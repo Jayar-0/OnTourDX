@@ -83,5 +83,6 @@ static int radioMenu(void){
         read4(0x4001000)==0x80211810;
 }
 static void guardRadio(void){
+ if(net.ready){if(radioMenu()&&touch){int y=255-((touch>>4)&255);if(y<220&&((y>=130)!=guest))touch=0;}return;}
  if(radioMenu()&&touch&&((touch>>4)&255)>35)touch=0;
 }
