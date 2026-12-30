@@ -14,11 +14,15 @@ with tempfile.TemporaryDirectory() as name:
     root = Path(name)
     tools = root / "packages"
     prepare.unpack(app / "packages", tools, print)
-    sys.path.insert(0, str(tools))
-    import capstone
-    import unicorn
-    assert capstone.cs_version()[:2] == (5, 0)
-    assert unicorn.uc_version()[0] == 2
+    # Windows keeps loaded DLLs locked until the importing process exits.
+    subprocess.run([sys.executable, "-I", "-B", "-c", """
+import sys
+sys.path.insert(0, sys.argv[1])
+import capstone
+import unicorn
+assert capstone.cs_version()[:2] == (5, 0)
+assert unicorn.uc_version()[0] == 2
+""", tools], check=True, timeout=60)
     # Simulate a GUI parent with no standard input. The launcher must
     # supply fresh handles to the Python translator and the compiler.
     probe = root / "check_handles.py"
