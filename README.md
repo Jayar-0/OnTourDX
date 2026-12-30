@@ -1,41 +1,60 @@
 # On Tour DX
 
-**v1.0.0 · Windows x64 · Unofficial PC recompilation of Guitar Hero: On Tour**
+**Play Guitar Hero: On Tour on Windows with a guitar controller or keyboard.** On Tour DX is an unofficial static recompilation of the 2008 Nintendo DS game. During setup, it translates the game’s ARM9 code from your own copy into a native Windows x64 build.
 
-[**Join the On Tour DX Discord**](https://discord.gg/5cqnUKzjxy) · [Build guide](DEVELOPING.md) · [Release notes](RELEASE.md) · [Report a bug](https://github.com/Jrobot-0/OnTourDX/issues/new)
+**[Download v1.4.0 for Windows x64](https://github.com/Jayar-0/OnTourDX/releases/download/v1.4.0/OnTourDX-v1.4.0-Windows-x64-Setup.zip)** · [Release notes](https://github.com/Jayar-0/OnTourDX/releases/tag/v1.4.0) · [Discord](https://discord.gg/5cqnUKzjxy) · [Report a bug](https://github.com/Jayar-0/OnTourDX/issues/new)
 
-Play the original four-fret setlist on PC with a guitar controller or keyboard. Keep the dual-screen layout, switch to a wide highway, or slow down a tough song and practice it without risking your main career.
+**Status** · Playable on Windows x64. Multiplayer is experimental. The Windows ZIP contains the launcher and build tools. The ZIP contains no ROM or soundtrack.
+
+[Setup](#play-on-windows) · [Updating](#updating) · [Multiplayer](#multiplayer) · [Controls](#controls) · [Video](#video-and-gameplay) · [Troubleshooting](#setup-help)
 
 ## Play on Windows
 
-1. Open [Releases](https://github.com/Jrobot-0/OnTourDX/releases) and look under **Assets** for **OnTourDX-v1.0.0-Windows-x64-Setup.zip**. The automatic Source code downloads are for developers.
-2. Right-click the launcher ZIP, select **Extract All**, and keep the whole folder together.
-3. Open **OnTourDX.exe** at the top of the extracted folder. Select your own unmodified US copy of Guitar Hero: On Tour (`YGHE`, 128 MiB, `.nds`).
-4. Wait for the first build. Pick a player under **Profiles**. If you’re using a guitar, open **Guitar** and press a fret to check the input.
-5. Click **Launch game**. Use the mouse to tap the touchscreen on the right.
+You need **2 GB of free space** on your Windows drive and an unmodified US copy of Guitar Hero: On Tour (`.nds`, game code `YGHE`, 128 MiB). Setup works offline and includes Python and the compiler.
 
-The launcher includes the build tools and works offline. No separate Python or compiler installation is needed. Allow at least 2 GB of free space on your Windows drive. First setup may take several minutes. The package includes no game file, soundtrack, private logo or translated game executable.
+1. Download **OnTourDX-v1.4.0-Windows-x64-Setup.zip** above. Right-click it and choose **Extract All**.
+2. Open **OnTourDX.exe** beside the `kit`, `packages` and `runtime` folders. Keep all three folders together.
+3. Select your extracted `.nds` file. Leave the setup window open while it builds the game. This can take several minutes the first time.
+4. Choose a player in **Profiles**. If you use a guitar, [map the controls and calibrate whammy](#guitar-setup).
+5. Click **Launch game**. Use the mouse for the touchscreen menus. For your first song, hold the matching fret and strum when the note reaches the hit line.
 
-**Next time**, open the same EXE. It checks the game file and reuses your local build. Hold **Shift** while opening it to pick a different file and rebuild. You can also drag your `.nds` onto the EXE.
+**Keyboard quick start** · Hold **A S D F** for green, red, yellow and blue. Strum with **↑** or **↓**. Hold **Space** to whammy a sustained note. Press **G** or **Backspace** when Star Power is ready.
 
-For your first song, hold the matching fret and strum as the note reaches the hit line. On the keyboard, use **A S D F** for the four colors and **↑** or **↓** to strum.
+Open the same EXE next time to reuse the local build. Hold **Shift** while opening it to select another game file and rebuild.
 
 <details>
-<summary>Build manually from the source code</summary>
+<summary>Verify the v1.4.0 Windows ZIP</summary>
 
-Build on **Linux x86-64** with Python 3.12, `venv` and GCC. Run these commands from the folder containing `build.py`. Replace the example path with the path to your game file.
+In the download folder, run this command in PowerShell and compare the result with the SHA-256 value below.
 
-```bash
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-python test.py
-python build.py --rom "/path/to/your/game.nds" --verify
+```powershell
+Get-FileHash .\OnTourDX-v1.4.0-Windows-x64-Setup.zip -Algorithm SHA256
 ```
 
-Copy the entire `dist/private/` folder to your Windows PC. Keep the same game file available when you launch. The [build guide](DEVELOPING.md) covers verification and the optional local logo. Keep your game file, translated code and private builds out of public uploads.
+`e712acac642a47c8e43d681540e57f2d5ca4d3084b7cebec75060764b1d74c4f`
 
 </details>
+
+## Updating
+
+1. Choose **Profiles → Back up saves**, then close the game and launcher.
+2. Get the Windows setup ZIP from [the latest release](https://github.com/Jayar-0/OnTourDX/releases/latest) and extract it into a new folder.
+3. Run the new **OnTourDX.exe** and let setup rebuild once. Point any Steam shortcut at the new EXE. Your saves and settings stay in `%LOCALAPPDATA%\OnTourPC`.
+
+**Home → Check for updates** is available in v1.4.0. Its download check still uses the previous GitHub account name, so it may reject newer releases. Use the steps above if that happens.
+
+## Multiplayer
+
+Both players need the same version and their own game files. Open **Multiplayer** in the launcher before starting the game.
+
+| Connection | How to connect |
+| --- | --- |
+| Steam Friends | Sign in to Steam on both PCs and add each other as friends. Choose **Steam friends → Load friends** and select each other. One player clicks **Steam Host**, the other **Steam Join**. |
+| Direct IP | Use the same LAN or a private VPN with a trusted friend. The host enters a fresh 8–30 character room code and selects **Direct Host**. Share the host’s LAN or VPN IPv4 address and code privately. The other player enters both and selects **Direct Join**. |
+
+Once both launchers say **Connected**, click **Launch game** on both PCs. In the game’s **Multiplayer** menu, the host chooses **Host** first. The other player chooses **Join** and selects the host. Both players press **Ready**.
+
+Steam Friends uses a test app and may appear as **Spacewar**. Live Steam play is experimental. Direct IP uses UDP 27222 and reveals your IP address to the other player. A room code alone cannot connect two separate networks. See **MULTIPLAYER.txt** in the Windows ZIP for troubleshooting.
 
 ## Video and gameplay
 
@@ -43,10 +62,10 @@ Copy the entire `dist/private/` folder to your Windows PC. Keep the same game fi
 | --- | --- |
 | Display | Windowed or borderless fullscreen, window size, sharp pixels or smooth scaling, and an FPS counter |
 | Layout | Dual screens, highway only or wide 16:9. Move the touchscreen to either side. |
-| Rendering | OpenGL or software rendering. Choose native, 540p, 720p, 1080p or 1440p for the 3D stage. |
-| Frame limit | Original, 120, 144, 165, 240 FPS or unlimited with OpenGL |
+| Rendering | Vulkan, OpenGL or software rendering. Choose native, 540p, 720p, 1080p or 1440p for the 3D stage. |
+| Frame limit | Original, 120, 144, 165, 240 FPS or unlimited with Vulkan or OpenGL |
 | Presets | Select **Performance** or **1440p / 240 Hz** before launching. |
-| Notes | Keep original movement or enable **Enhanced** on OpenGL to adjust note speed from 0.75× to 2×. |
+| Notes | Keep original movement or enable **Enhanced** on Vulkan or OpenGL to adjust note speed from 0.75× to 2×. |
 | Highway | Original, Midnight blue, Purple or Fret colors |
 | Stage | Original 3D, a dark stage or your own portrait 24-bit BMP through **Mods → Choose stage BMP** |
 | HUD | Show or hide the score and streak overlay. |
@@ -77,17 +96,17 @@ Choose your assists under **Mods** before launching. The sidebar shows which sav
 2. Open **Guitar → Next device** until the correct frets light up.
 3. Select **Map guitar** and follow the prompts. Release each control before the next prompt.
 4. Let the whammy bar rest, select **Calibrate whammy**, press it all the way down and release. Check that the meter travels from 0% to 100%.
-5. Choose **Save settings**.
+5. Press **Back / Select** and look for **Back detected**. If needed, choose **Bind Back / Select** and press the button again. Choose **Save settings**.
 
 | Action | Guitar | Default keyboard |
 | --- | --- | --- |
 | Green, red, yellow, blue | Matching fret buttons | A, S, D, F |
 | Strum | Strum bar | ↑ or ↓ |
 | Start or pause | Start | Enter |
-| Star Power | Orange or Back | G or Backspace |
+| Star Power | Orange or Back / Select | G or Backspace |
 | Whammy | Whammy bar | Space |
 
-Whammy bends the lead audio without adding points. In **Keyboard**, select an action and press a new key. Reusing a key swaps the two bindings. **Reset keyboard** restores the defaults.
+Use whammy on sustained Star Power notes to earn extra charge. In **Keyboard**, select an action and press a new key. Reusing a key swaps the two bindings. **Reset keyboard** restores the defaults.
 
 **In the launcher**, strum to move, press green to select, blue to change tabs, red to focus the launch button and Start to launch or resume.
 
@@ -104,8 +123,9 @@ Whammy bends the lead audio without adding points. In **Keyboard**, select an ac
 | F6 | Open Mods |
 | F7 | Show the top 10 attempts |
 | F8 | Open Audio |
+| F9 | Cycle the estimated hit window guide through Off, Glow and Outline |
 | F11 | Toggle borderless fullscreen |
-| Tab | Move focus in the launcher. Hold during gameplay to fast-forward with sound muted. |
+| Tab | Move focus in the launcher. Hold during solo gameplay to fast-forward with sound muted. |
 | Esc | Cancel a mapping or close the game during play |
 
 ## Audio and timing
@@ -126,7 +146,7 @@ If the sound breaks up, check the output device and buffer underrun count on the
 - **Game records** shows the best attempt per song, ranked by score with streaks. The top 10 includes all difficulties and unfinished runs.
 - **Profiles → Open saves** opens your save folder. **Back up saves** creates a dated copy of careers and records.
 
-Settings and saves live under `%LOCALAPPDATA%\OnTourPC`. Let the game finish saving before you quit. To restore a career, close the game, make a copy of the current `Saves` folder, then copy the matching `.sav` and `.bak` files from your dated backup. See [PLAY.txt](PLAY.txt) for file names and recovery details.
+Settings and saves live under `%LOCALAPPDATA%\OnTourPC`. Let the game finish saving before you quit. To restore a career, close the game, make a copy of the current `Saves` folder, then copy the matching `.sav` and `.bak` files from your dated backup. See **PLAY.txt** in the Windows ZIP for file names and recovery details.
 
 ## Discord Rich Presence
 
@@ -143,10 +163,31 @@ Open Discord desktop and sign in. On Tour DX connects automatically and can show
 
 ## Known limits and support
 
-- Version 1.0.0 uses the original setlist. Custom songs and online multiplayer are unsupported.
+- The game uses the original setlist. Custom songs are unsupported.
 - Windows builds are unsigned. Lighting, audio and menu detection can differ from the original hardware.
 - Highway-only view requires strum controls. If OpenGL fails, try **Video → Renderer → Software**.
 
-[Join the Discord server](https://discord.gg/5cqnUKzjxy) for setup help or [open a GitHub issue](https://github.com/Jrobot-0/OnTourDX/issues/new) to report a bug. Include the game version, steps to reproduce, controller, renderer and any active mods. For timing issues, include the song, difficulty and audio buffer. Leave out game files, saves, personal paths and account details.
+[Join the Discord server](https://discord.gg/5cqnUKzjxy) for setup help or [open a GitHub issue](https://github.com/Jayar-0/OnTourDX/issues/new) to report a bug. Include the game version, steps to reproduce, controller, renderer and any active mods. For timing issues, include the song, difficulty and audio buffer. Leave out game files, saves, personal paths and account details.
 
-On Tour DX is an unofficial community project. It is independent of the original developers, publishers and platform holders. See [NOTICES.txt](NOTICES.txt) for credits and third-party notices.
+On Tour DX is an unofficial community project. It is independent of the original developers, publishers and platform holders. See **NOTICES.txt** in the Windows ZIP for credits and third-party notices.
+
+## Building from source
+
+**The source on this branch is for v1.0.0.** To play v1.4.0, use the Windows setup ZIP above. GitHub’s automatic source archives do not include the v1.4.0 launcher features.
+
+<details>
+<summary>Build manually from the source code</summary>
+
+Build on **Linux x86-64** with Python 3.12, `venv` and GCC. Run these commands from the folder containing `build.py`. Replace the example path with the path to your game file.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python test.py
+python build.py --rom "/path/to/your/game.nds" --verify
+```
+
+Copy the entire `dist/private/` folder to your Windows PC. Keep the same game file available when you launch. The [build guide](DEVELOPING.md) covers verification and the optional local logo. Keep your game file, translated code and private builds out of public uploads.
+
+</details>
