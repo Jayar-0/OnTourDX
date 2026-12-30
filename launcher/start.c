@@ -13,7 +13,7 @@ static HANDLE reader,worker,job;
 static DWORD progress;
 static int cancelled;
 static HFONT title,normal;
-static const wchar_t caption[]=L"On Tour DX   /   1.0.0";
+static const wchar_t caption[]=L"On Tour DX   /   1.4.1";
 static int fail(const wchar_t *s){MessageBoxW(NULL,s,caption,MB_ICONERROR);return 1;}
 static int path(wchar_t *out,const wchar_t *dir,const wchar_t *leaf){
  return SUCCEEDED(StringCchPrintfW(out,N,L"%ls\\%ls",dir,leaf));
@@ -65,8 +65,9 @@ static LRESULT CALLBACK window(HWND h,UINT m,WPARAM w,LPARAM l){
   PAINTSTRUCT paint;HDC d=BeginPaint(h,&paint);
   SetBkMode(d,TRANSPARENT);fill(d,0,0,526,204,RGB(16,16,19));
   COLORREF white=RGB(248,246,243),orange=RGB(255,85,45);
-  text(d,title,28,19,L"On Tour DX",white);
-  text(d,normal,408,32,L"v1.0.0",orange);
+  DrawIconEx(d,27,9,(HICON)GetClassLongPtrW(h,GCLP_HICON),56,56,0,NULL,DI_NORMAL);
+  text(d,title,94,19,L"On Tour DX",white);
+  text(d,normal,408,32,L"v1.4.1",orange);
   const wchar_t *s=progress<4?L"Checking your game file":progress<6?L"Preparing the compiler":progress<12?L"Preparing translation tools":
       progress<25?L"Preparing game startup":progress<49?L"Checking game and save routines":
       progress<63?L"Translating game code":progress<74?L"Assembling game code":progress<92?L"Building audio":
@@ -104,7 +105,7 @@ static int build(HINSTANCE inst,int force){
  CloseHandle(writer);CloseHandle(null);worker=pi.hProcess;
  if(!AssignProcessToJobObject(job,worker)){TerminateProcess(worker,1);return 1;}
  WNDCLASSW wc={0};wc.hInstance=inst;wc.lpszClassName=L"OnTourDXLocalBuild";wc.lpfnWndProc=window;
- wc.hCursor=LoadCursorW(NULL,IDC_ARROW);
+ wc.hIcon=LoadIconW(inst,MAKEINTRESOURCEW(1));wc.hCursor=LoadCursorW(NULL,IDC_ARROW);
  if(!RegisterClassW(&wc))return 1;
  title=CreateFontW(-34,0,0,0,700,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
  normal=CreateFontW(-16,0,0,0,400,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
@@ -123,22 +124,84 @@ static int build(HINSTANCE inst,int force){
  CloseHandle(job);CloseHandle(worker);CloseHandle(reader);
  DeleteObject(normal);DeleteObject(title);return (int)status;
 }
+/* RecompLauncher captures UTF-8 from the bundled builder. Never open a
+   picker, progress window or error dialog during a background job. */
+static int managed,preparing,direct,showMenu;
+static wchar_t dataRoot[N];
+static int setupError(int code,const char *message){
+ DWORD written;
+ WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),message,(DWORD)strlen(message),&written,NULL);
+ return code;
+}
+static int runPreparation(void){
+ STARTUPINFOW si={0};si.cb=sizeof(si);
+ PROCESS_INFORMATION pi={0};
+ if(FAILED(StringCchPrintfW(cmd,4*N,L"\"%ls\" -I -B -X utf8 \"%ls\" --prepare \"--game=%ls\"",python,script,rom)))
+  return setupError(21,"The game path is too long.\n");
+ SECURITY_ATTRIBUTES sa={sizeof(sa),NULL,TRUE};
+ HANDLE sink=CreateFileW(L"NUL",GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,&sa,OPEN_EXISTING,0,NULL);
+ if(sink==INVALID_HANDLE_VALUE)return setupError(21,"Cannot initialize setup input.\n");
+ si.dwFlags=STARTF_USESTDHANDLES;
+ si.hStdInput=sink;
+ HANDLE self=GetCurrentProcess();
+ if(!DuplicateHandle(self,GetStdHandle(STD_OUTPUT_HANDLE),self,&si.hStdOutput,0,TRUE,DUPLICATE_SAME_ACCESS))
+  si.hStdOutput=sink;
+ si.hStdError=si.hStdOutput;
+ BOOL started=CreateProcessW(python,cmd,NULL,NULL,TRUE,CREATE_NO_WINDOW,NULL,home,&si,&pi);
+ if(si.hStdOutput!=sink)CloseHandle(si.hStdOutput);
+ CloseHandle(sink);
+ if(!started)
+  return setupError(21,"Cannot start the bundled Python. Reinstall the full Windows ZIP.\n");
+ CloseHandle(pi.hThread);
+ DWORD status=21;
+ WaitForSingleObject(pi.hProcess,INFINITE);GetExitCodeProcess(pi.hProcess,&status);
+ CloseHandle(pi.hProcess);return (int)status;
+}
+static int parseLaunch(void){
+ int argc=0;LPWSTR *argv=CommandLineToArgvW(GetCommandLineW(),&argc);
+ if(!argv)return 0;
+ int valid=1;
+ for(int i=1;i<argc;i++){
+  if(!wcscmp(argv[i],L"--prepare"))preparing=1;
+  else if(!wcscmp(argv[i],L"--play"))direct=1;
+  else if(!wcscmp(argv[i],L"--menu"))showMenu=1;
+  else if(!wcsncmp(argv[i],L"--game=",7)){
+   const wchar_t *file=argv[i]+7;
+   DWORD n=*file?GetFullPathNameW(file,N,rom,NULL):0;
+   if(!n||n>=N||wcschr(rom,L'"'))valid=0;
+  }
+ }
+ LocalFree(argv);
+ wchar_t flag[3];
+ managed=GetEnvironmentVariableW(L"RECOMPLAUNCHER",flag,3)==1&&flag[0]=='1';
+ DWORD n=GetEnvironmentVariableW(L"RECOMPLAUNCHER_DATA",dataRoot,N);
+ if((managed||direct||preparing)&&!n)return 0;
+ if(n>=500||(direct&&preparing))return 0;
+ return valid;
+}
 int WINAPI wWinMain(HINSTANCE inst,HINSTANCE prev,PWSTR tail,int show){
  SetProcessDPIAware();
  int force=!!(GetAsyncKeyState(VK_SHIFT)&0x8000);
+ if(!parseLaunch())return setupError(21,"Check RECOMPLAUNCHER_DATA and use a shorter game path.\n");
  DWORD n=GetModuleFileNameW(NULL,home,N);
- if(!n||n>=N||!wcsrchr(home,L'\\'))return fail(L"Move the extracted folder to a shorter path.");
+ if(!n||n>=N||!wcsrchr(home,L'\\'))return preparing?setupError(21,"Shorten the install path.\n"):fail(L"Move the extracted folder to a shorter path.");
  *wcsrchr(home,L'\\')=0;
  if(!path(python,home,L"runtime\\python.exe")||!path(script,home,L"kit\\prepare.py")||!exists(python)||!exists(script))
-  return fail(L"Extract the entire ZIP first. Keep runtime, kit and packages beside OnTourDX.exe.");
+  return preparing?setupError(21,"Missing build tools. Reinstall the Windows ZIP.\n"):fail(L"Extract the entire ZIP first. Keep runtime, kit and packages beside OnTourDX.exe.");
+ HANDLE lock=CreateMutexW(NULL,TRUE,L"Local\\OnTourDXSetup100");
+ if(!lock||GetLastError()==ERROR_ALREADY_EXISTS)return preparing?setupError(22,"Close other copies of On Tour DX and try again.\n"):fail(L"Another On Tour DX setup is already open.");
+ if(preparing)return runPreparation();
  wchar_t local[N];
- if(FAILED(SHGetFolderPathW(NULL,CSIDL_LOCAL_APPDATA,NULL,0,local))||!path(cache,local,L"OnTourPC\\LocalBuild"))
+ if(*dataRoot){
+  if(!path(cache,dataRoot,L"cache\\LocalBuild"))return 21;
+ }else if(FAILED(SHGetFolderPathW(NULL,CSIDL_LOCAL_APPDATA,NULL,0,local))||!path(cache,local,L"OnTourPC\\LocalBuild"))
   return fail(L"Cannot find your local app data folder.");
+ if(!path(last,cache,L"game-path.dat")||!path(game,cache,L"OnTourDX.exe"))return 21;
+ if(direct){
+  if(!path(rom,dataRoot,L"game\\YGHE.nds")||!exists(rom)||!exists(game))return 20;
+ }else{
  int result=SHCreateDirectoryExW(NULL,cache,NULL);
  if(result!=ERROR_SUCCESS&&result!=ERROR_ALREADY_EXISTS)return fail(L"Cannot create the local build folder.");
- path(last,cache,L"game-path.dat");path(game,cache,L"OnTourDX.exe");
- HANDLE lock=CreateMutexW(NULL,TRUE,L"Local\\OnTourDXSetup100");
- if(!lock||GetLastError()==ERROR_ALREADY_EXISTS)return fail(L"Another On Tour DX setup is already open.");
  int argc;LPWSTR *argv=CommandLineToArgvW(GetCommandLineW(),&argc);
  if(argv&&argc>1&&lstrcmpiW(argv[1],L"--rebuild")==0)force=1;
  else if(argv&&argc>1&&GetFullPathNameW(argv[1],N,rom,NULL)>=N)rom[0]=0;
@@ -162,9 +225,20 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE prev,PWSTR tail,int show){
  if(code==4)return fail(L"A build tool is missing or damaged. Extract the complete ZIP again.");
  if(code||!exists(game))return buildError(code);
  FILE *f=_wfopen(last,L"wb");if(f){fwrite(rom,sizeof(wchar_t),wcslen(rom),f);fclose(f);}
+ }
  STARTUPINFOW si={0};si.cb=sizeof(si);PROCESS_INFORMATION pi={0};
- StringCchPrintfW(cmd,4*N,L"\"%ls\" \"%ls\"",game,rom);
+ StringCchPrintfW(cmd,4*N,L"\"%ls\" \"%ls\"%ls",game,rom,direct&&!showMenu?L" --play":L"");
  if(!CreateProcessW(game,cmd,NULL,NULL,FALSE,0,NULL,home,&si,&pi))
   return fail(L"Cannot start the local game. Close it and hold Shift while reopening On Tour DX to rebuild.");
- CloseHandle(pi.hThread);CloseHandle(pi.hProcess);return 0;
+ CloseHandle(pi.hThread);WaitForSingleObject(pi.hProcess,INFINITE);
+ DWORD resultCode=0;GetExitCodeProcess(pi.hProcess,&resultCode);CloseHandle(pi.hProcess);
+ if(resultCode==71&&!managed){
+  if(!path(script,home,L"kit\\update.py")||!exists(script))return fail(L"Missing updater. Extract the full setup ZIP again.");
+  StringCchPrintfW(cmd,4*N,L"\"%ls\" -I -B -X utf8 \"%ls\"",python,script);
+  if(!CreateProcessW(python,cmd,NULL,NULL,FALSE,CREATE_NEW_CONSOLE,NULL,home,&si,&pi))
+   return fail(L"Could not start the updater.");
+  CloseHandle(pi.hThread);CloseHandle(pi.hProcess);
+  return 0;
+ }
+ return direct?(int)resultCode:0;
 }

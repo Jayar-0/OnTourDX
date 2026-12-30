@@ -1,4 +1,6 @@
 """Exercise a packaged Windows Python and compiler without any game input."""
+import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -45,4 +47,14 @@ with Path("child.log").open("w", encoding="utf8") as log:
     run = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", app / "kit/prepare.py",
                           fake, root], capture_output=True)
     assert run.returncode == 2 and run.stdout == bytes([1]), (run.returncode, run.stderr)
-    print("Windows toolchain and invalid-input checks passed")
+    manifest = json.loads((app / "recomplauncher.json").read_text(encoding="utf8"))
+    env = dict(os.environ, RECOMPLAUNCHER="1", RECOMPLAUNCHER_DATA=str(root / "managed data"))
+    for phase, code in (("prepare", 2), ("start", 20)):
+        entry = manifest[phase]
+        args = [a.replace("{input:game}", str(fake)) for a in entry["args"]]
+        run = subprocess.run([app / entry["program"][0], *args], env=env,
+                             capture_output=True, timeout=30)
+        assert run.returncode == code, (run.returncode, run.stdout, run.stderr)
+        if phase == "prepare":
+            assert b"wrong-input game " in run.stdout
+    print("Windows toolchain, standalone input and RecompLauncher checks passed")
