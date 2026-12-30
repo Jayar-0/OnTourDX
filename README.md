@@ -2,17 +2,39 @@
 
 **Play Guitar Hero: On Tour on Windows with a guitar controller or keyboard.** On Tour DX is an unofficial static recompilation of the 2008 Nintendo DS game. During setup, it translates the game’s ARM9 code from your own copy into a native Windows x64 build.
 
-**[Download v1.4.0 for Windows x64](https://github.com/Jayar-0/OnTourDX/releases/download/v1.4.0/OnTourDX-v1.4.0-Windows-x64-Setup.zip)** · [Release notes](https://github.com/Jayar-0/OnTourDX/releases/tag/v1.4.0) · [Discord](https://discord.gg/5cqnUKzjxy) · [Report a bug](https://github.com/Jayar-0/OnTourDX/issues/new)
+**[Download for Windows x64](https://github.com/Jayar-0/OnTourDX/releases/latest)** · [Release notes](RELEASE.md) · [Discord](https://discord.gg/5cqnUKzjxy) · [Report a bug](https://github.com/Jayar-0/OnTourDX/issues/new)
 
 **Status** · Playable on Windows x64. Multiplayer is experimental. The Windows ZIP contains the launcher and build tools. The ZIP contains no ROM or soundtrack.
 
 [Setup](#play-on-windows) · [Updating](#updating) · [Multiplayer](#multiplayer) · [Controls](#controls) · [Video](#video-and-gameplay) · [Troubleshooting](#setup-help)
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
+## Gameplay
+
+| Star Power at 8× | Sustained notes |
+| --- | --- |
+| ![Blue Star Power highway and an 8× multiplier](art/OnTourDX-04-Star-Power.png) | ![Holding a blue note while yellow notes approach](art/OnTourDX-01-Sustain.png) |
+| **Building a streak** | **Star Power phrase** |
+| ![A 4× multiplier after a streak of hits](art/OnTourDX-02-Multiplier.png) | ![Pairs of star notes on the highway](art/OnTourDX-03-Star-Notes.png) |
+
+Captured with automated play in the v1.4.1 test build at 2160 × 1440.
+
+## Play with RecompLauncher (v1.4.1)
+
+Check the release tag first. You need **v1.4.1 or later** for RecompLauncher. Once the game is listed, install On Tour DX and select your own US Guitar Hero: On Tour cartridge dump (YGHE, 128 MiB) in Easy Setup. Use an unmodified `.nds` file or a ZIP containing that one game. Leave room for a local copy and at least 2 GB for the build. Setup works offline after installation.
+
+- **Play** opens the game directly. For guitar setup or multiplayer, change **Game → On Play** to **Open menu for multiplayer or guitar setup** before pressing Play.
+- RecompLauncher handles updates. Setup keeps a verified copy in the game's data folder for future builds. Keep your original backup.
+- **Open Saves** and **Open Build Logs** take you to the managed folders. Standalone saves stay separate. To move progress, back up both folders, close the game and copy the contents of `%LOCALAPPDATA%\OnTourPC\Saves` into the managed Saves folder. Check for matching profile names before replacing anything.
+
+The remaining instructions describe standalone Windows use.
+
 ## Play on Windows
 
 You need **2 GB of free space** on your Windows drive and an unmodified US copy of Guitar Hero: On Tour (`.nds`, game code `YGHE`, 128 MiB). Setup works offline and includes Python and the compiler.
 
-1. Download **OnTourDX-v1.4.0-Windows-x64-Setup.zip** above. Right-click it and choose **Extract All**.
+1. Open the download link above and choose the **Windows-x64-Setup.zip** asset for the latest release. Right-click it and choose **Extract All**.
 2. Open **OnTourDX.exe** beside the `kit`, `packages` and `runtime` folders. Keep all three folders together.
 3. Select your extracted `.nds` file. Leave the setup window open while it builds the game. This can take several minutes the first time.
 4. Choose a player in **Profiles**. If you use a guitar, [map the controls and calibrate whammy](#guitar-setup).
@@ -23,15 +45,13 @@ You need **2 GB of free space** on your Windows drive and an unmodified US copy 
 Open the same EXE next time to reuse the local build. Hold **Shift** while opening it to select another game file and rebuild.
 
 <details>
-<summary>Verify the v1.4.0 Windows ZIP</summary>
+<summary>Verify the v1.4.1 Windows ZIP</summary>
 
-In the download folder, run this command in PowerShell and compare the result with the SHA-256 value below.
+In the download folder, run this command in PowerShell and compare the result with the matching line in the release checksum file.
 
 ```powershell
-Get-FileHash .\OnTourDX-v1.4.0-Windows-x64-Setup.zip -Algorithm SHA256
+Get-FileHash .\OnTourDX-v1.4.1-Windows-x64-Setup.zip -Algorithm SHA256
 ```
-
-`e712acac642a47c8e43d681540e57f2d5ca4d3084b7cebec75060764b1d74c4f`
 
 </details>
 
@@ -41,7 +61,7 @@ Get-FileHash .\OnTourDX-v1.4.0-Windows-x64-Setup.zip -Algorithm SHA256
 2. Get the Windows setup ZIP from [the latest release](https://github.com/Jayar-0/OnTourDX/releases/latest) and extract it into a new folder.
 3. Run the new **OnTourDX.exe** and let setup rebuild once. Point any Steam shortcut at the new EXE. Your saves and settings stay in `%LOCALAPPDATA%\OnTourPC`.
 
-**Home → Check for updates** is available in v1.4.0. Its download check still uses the previous GitHub account name, so it may reject newer releases. Use the steps above if that happens.
+If you have v1.4.0, use the manual steps above to get v1.4.1. The older updater expects the previous repository name and package layout. The standalone **Home → Check for updates** command uses the current repository starting with v1.4.1.
 
 ## Multiplayer
 
@@ -173,7 +193,7 @@ On Tour DX is an unofficial community project. It is independent of the original
 
 ## Building from source
 
-**The source on this branch is for v1.0.0.** To play v1.4.0, use the Windows setup ZIP above. GitHub’s automatic source archives do not include the v1.4.0 launcher features.
+Use the Windows setup ZIP to play. The source archive contains the project files for developers and requires a separate build.
 
 <details>
 <summary>Build manually from the source code</summary>

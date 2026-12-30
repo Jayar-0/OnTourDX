@@ -1,0 +1,750 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "On Tour DX",
+  "repo": "Jayar-0/OnTourDX",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "Guitar Hero: On Tour (US, YGHE) — Nintendo DS .nds",
+      "help": "Use your original unmodified 128 MiB US cartridge dump.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "nds"
+          ]
+        }
+      ],
+      "check": {
+        "ids": [
+          "YGHE"
+        ]
+      },
+      "dumps": [
+        {
+          "name": "USA (En,Fr)",
+          "size": 134217728,
+          "crc32": "ef72ced6"
+        }
+      ]
+    }
+  ],
+  "prepare": {
+    "program": [
+      "OnTourDX.exe"
+    ],
+    "args": [
+      "--prepare",
+      "--game={input:game}"
+    ],
+    "label": "Build On Tour DX from your cartridge",
+    "keeps_copy": true,
+    "done": [
+      "{data}/game/YGHE.nds",
+      "{data}/cache/LocalBuild/OnTourDX.exe",
+      "{data}/cache/LocalBuild/build.json",
+      "{data}/cache/LocalBuild/network/steam_api64.dll",
+      "{data}/cache/LocalBuild/network/GameNetworkingSockets.dll",
+      "{data}/cache/LocalBuild/network/libprotobuf.dll",
+      "{data}/cache/LocalBuild/network/libcrypto-3-x64.dll",
+      "{data}/cache/LocalBuild/network/abseil_dll.dll"
+    ]
+  },
+  "start": {
+    "program": [
+      "OnTourDX.exe"
+    ],
+    "args": [
+      "--play"
+    ],
+    "opens": "game"
+  },
+  "saves": [
+    "{data}/OnTourPC/Saves"
+  ],
+  "folders": {
+    "game": [
+      {
+        "path": "{data}/game"
+      }
+    ],
+    "saves": [
+      {
+        "path": "{data}/OnTourPC/Saves"
+      }
+    ],
+    "logs": [
+      {
+        "path": "{data}/logs"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "saves",
+      "label": "Open Saves",
+      "open": "saves"
+    },
+    {
+      "id": "logs",
+      "label": "Open Build Logs",
+      "open": "logs"
+    }
+  ],
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [
+        {
+          "path": "{data}/OnTourPC/display.ini"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "startup",
+      "label": "On Play",
+      "group": "Game",
+      "in": "args",
+      "choices": [
+        {
+          "label": "Start game",
+          "args": []
+        },
+        {
+          "label": "Open menu for multiplayer or guitar setup",
+          "args": [
+            "--menu"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "group": "Game",
+      "label": "Player",
+      "defaults": {
+        "Mods/Profile": "0"
+      },
+      "choices": [
+        {
+          "label": "Player 1",
+          "set": {
+            "Mods/Profile": "0"
+          }
+        },
+        {
+          "label": "Player 2",
+          "set": {
+            "Mods/Profile": "1"
+          }
+        },
+        {
+          "label": "Player 3",
+          "set": {
+            "Mods/Profile": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hitguide",
+      "group": "Game",
+      "label": "Hit window guide",
+      "defaults": {
+        "Video/HitGuide": "0"
+      },
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "Video/HitGuide": "0"
+          }
+        },
+        {
+          "label": "Glow",
+          "set": {
+            "Video/HitGuide": "1"
+          }
+        },
+        {
+          "label": "Outline",
+          "set": {
+            "Video/HitGuide": "2"
+          }
+        }
+      ],
+      "help": "Shows estimated timing without changing scoring."
+    },
+    {
+      "id": "reverse",
+      "group": "Game",
+      "label": "Reverse frets",
+      "defaults": {
+        "Mods/Reverse": "0"
+      },
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "Mods/Reverse": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "Mods/Reverse": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "group": "Game",
+      "label": "Layout",
+      "defaults": {
+        "Mods/View": "0"
+      },
+      "choices": [
+        {
+          "label": "Dual screens",
+          "set": {
+            "Mods/View": "0"
+          }
+        },
+        {
+          "label": "Highway only",
+          "set": {
+            "Mods/View": "1"
+          }
+        },
+        {
+          "label": "Wide highway",
+          "set": {
+            "Mods/View": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "software",
+      "group": "Video",
+      "label": "Renderer",
+      "defaults": {
+        "Video/Software": "0"
+      },
+      "choices": [
+        {
+          "label": "OpenGL",
+          "set": {
+            "Video/Software": "0"
+          }
+        },
+        {
+          "label": "Software",
+          "set": {
+            "Video/Software": "1"
+          }
+        },
+        {
+          "label": "Vulkan",
+          "set": {
+            "Video/Software": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hd1440",
+      "group": "Video",
+      "label": "Stage resolution",
+      "defaults": {
+        "Video/HD1440": "0"
+      },
+      "choices": [
+        {
+          "label": "Native",
+          "set": {
+            "Video/HD1440": "0"
+          }
+        },
+        {
+          "label": "1440p",
+          "set": {
+            "Video/HD1440": "1"
+          }
+        },
+        {
+          "label": "540p",
+          "set": {
+            "Video/HD1440": "2"
+          }
+        },
+        {
+          "label": "720p",
+          "set": {
+            "Video/HD1440": "3"
+          }
+        },
+        {
+          "label": "1080p",
+          "set": {
+            "Video/HD1440": "4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "framelimit29",
+      "group": "Video",
+      "label": "Frame limit",
+      "defaults": {
+        "Video/FrameLimit29": "0"
+      },
+      "choices": [
+        {
+          "label": "Original",
+          "set": {
+            "Video/FrameLimit29": "0"
+          }
+        },
+        {
+          "label": "120 FPS",
+          "set": {
+            "Video/FrameLimit29": "1"
+          }
+        },
+        {
+          "label": "144 FPS",
+          "set": {
+            "Video/FrameLimit29": "2"
+          }
+        },
+        {
+          "label": "165 FPS",
+          "set": {
+            "Video/FrameLimit29": "3"
+          }
+        },
+        {
+          "label": "240 FPS",
+          "set": {
+            "Video/FrameLimit29": "4"
+          }
+        },
+        {
+          "label": "Unlimited",
+          "set": {
+            "Video/FrameLimit29": "5"
+          }
+        }
+      ],
+      "help": "GPU presentation only. Game logic stays near 60 Hz and frames may repeat."
+    },
+    {
+      "id": "fps",
+      "group": "Video",
+      "label": "Frame counter",
+      "defaults": {
+        "Video/FPS": "0"
+      },
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "Video/FPS": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "Video/FPS": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fullscreen",
+      "group": "Video",
+      "label": "Window mode",
+      "defaults": {
+        "Video/Fullscreen": "0"
+      },
+      "choices": [
+        {
+          "label": "Windowed",
+          "set": {
+            "Video/Fullscreen": "0"
+          }
+        },
+        {
+          "label": "Borderless fullscreen",
+          "set": {
+            "Video/Fullscreen": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "smoothing",
+      "group": "Video",
+      "label": "Scaling",
+      "defaults": {
+        "Video/Smoothing": "0"
+      },
+      "choices": [
+        {
+          "label": "Sharp pixels",
+          "set": {
+            "Video/Smoothing": "0"
+          }
+        },
+        {
+          "label": "Smooth",
+          "set": {
+            "Video/Smoothing": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "swap",
+      "group": "Video",
+      "label": "Touchscreen",
+      "defaults": {
+        "Video/Swap": "0"
+      },
+      "choices": [
+        {
+          "label": "Right",
+          "set": {
+            "Video/Swap": "0"
+          }
+        },
+        {
+          "label": "Left",
+          "set": {
+            "Video/Swap": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quietstage",
+      "group": "Video",
+      "label": "Stage",
+      "defaults": {
+        "Video/QuietStage": "0"
+      },
+      "choices": [
+        {
+          "label": "Original 3D",
+          "set": {
+            "Video/QuietStage": "0"
+          }
+        },
+        {
+          "label": "Dark",
+          "set": {
+            "Video/QuietStage": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rawsprites29",
+      "group": "Video",
+      "label": "Notes",
+      "defaults": {
+        "Video/RawSprites29": "1"
+      },
+      "choices": [
+        {
+          "label": "Enhanced",
+          "set": {
+            "Video/RawSprites29": "0"
+          }
+        },
+        {
+          "label": "Original",
+          "set": {
+            "Video/RawSprites29": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "notespeed29",
+      "group": "Video",
+      "label": "Note speed",
+      "defaults": {
+        "Video/NoteSpeed29": "0"
+      },
+      "choices": [
+        {
+          "label": "1×",
+          "set": {
+            "Video/NoteSpeed29": "0"
+          }
+        },
+        {
+          "label": "1.15×",
+          "set": {
+            "Video/NoteSpeed29": "1"
+          }
+        },
+        {
+          "label": "1.25×",
+          "set": {
+            "Video/NoteSpeed29": "2"
+          }
+        },
+        {
+          "label": "1.5×",
+          "set": {
+            "Video/NoteSpeed29": "3"
+          }
+        },
+        {
+          "label": "1.75×",
+          "set": {
+            "Video/NoteSpeed29": "4"
+          }
+        },
+        {
+          "label": "2×",
+          "set": {
+            "Video/NoteSpeed29": "5"
+          }
+        },
+        {
+          "label": "0.75×",
+          "set": {
+            "Video/NoteSpeed29": "6"
+          }
+        },
+        {
+          "label": "0.9×",
+          "set": {
+            "Video/NoteSpeed29": "7"
+          }
+        }
+      ],
+      "help": "Requires enhanced notes on a GPU renderer."
+    },
+    {
+      "id": "highway29",
+      "group": "Video",
+      "label": "Highway",
+      "defaults": {
+        "Video/Highway29": "0"
+      },
+      "choices": [
+        {
+          "label": "Original",
+          "set": {
+            "Video/Highway29": "0"
+          }
+        },
+        {
+          "label": "Midnight blue",
+          "set": {
+            "Video/Highway29": "1"
+          }
+        },
+        {
+          "label": "Purple",
+          "set": {
+            "Video/Highway29": "2"
+          }
+        },
+        {
+          "label": "Fret colors",
+          "set": {
+            "Video/Highway29": "3"
+          }
+        }
+      ],
+      "help": "Requires enhanced notes on a GPU renderer."
+    },
+    {
+      "id": "volume",
+      "group": "Audio",
+      "label": "Master volume",
+      "slider": {
+        "key": "Ultimate/Master",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "format": "%.0f"
+      },
+      "defaults": {
+        "Ultimate/Master": "100"
+      }
+    },
+    {
+      "id": "buffer",
+      "group": "Audio",
+      "label": "Audio buffer",
+      "defaults": {
+        "Ultimate/Buffer": "0"
+      },
+      "choices": [
+        {
+          "label": "Balanced (40 ms)",
+          "set": {
+            "Ultimate/Buffer": "0"
+          }
+        },
+        {
+          "label": "Low (20 ms)",
+          "set": {
+            "Ultimate/Buffer": "1"
+          }
+        },
+        {
+          "label": "Safe (75 ms)",
+          "set": {
+            "Ultimate/Buffer": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "group": "Practice",
+      "label": "Song speed",
+      "defaults": {
+        "Mods/Practice": "0"
+      },
+      "choices": [
+        {
+          "label": "100%",
+          "set": {
+            "Mods/Practice": "0"
+          }
+        },
+        {
+          "label": "90%",
+          "set": {
+            "Mods/Practice": "1"
+          }
+        },
+        {
+          "label": "80%",
+          "set": {
+            "Mods/Practice": "2"
+          }
+        },
+        {
+          "label": "75%",
+          "set": {
+            "Mods/Practice": "3"
+          }
+        },
+        {
+          "label": "60%",
+          "set": {
+            "Mods/Practice": "4"
+          }
+        },
+        {
+          "label": "50%",
+          "set": {
+            "Mods/Practice": "5"
+          }
+        }
+      ],
+      "help": "Slower practice uses a separate Mods save in solo play."
+    },
+    {
+      "id": "assist",
+      "group": "Practice",
+      "label": "Playing assistance",
+      "defaults": {
+        "Mods/Assist": "0"
+      },
+      "choices": [
+        {
+          "label": "Manual",
+          "set": {
+            "Mods/Assist": "0"
+          }
+        },
+        {
+          "label": "Auto-strum",
+          "set": {
+            "Mods/Assist": "1"
+          }
+        },
+        {
+          "label": "Bot",
+          "set": {
+            "Mods/Assist": "2"
+          }
+        }
+      ],
+      "help": "Assistance uses the Mods save."
+    },
+    {
+      "id": "presencev1",
+      "group": "Discord",
+      "label": "Discord activity",
+      "defaults": {
+        "Discord/PresenceV1": "1"
+      },
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "Discord/PresenceV1": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "Discord/PresenceV1": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "songtitle",
+      "group": "Discord",
+      "label": "Show song title",
+      "defaults": {
+        "Discord/SongTitle": "0"
+      },
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "Discord/SongTitle": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "Discord/SongTitle": "1"
+          }
+        }
+      ]
+    }
+  ],
+  "handles_discord_presence": true,
+  "system": {
+    "minimum": {
+      "os": "Windows x64",
+      "storage": "2 GB of free space"
+    }
+  },
+  "exit_codes": {
+    "20": "Game files are missing. Run Easy Setup again.",
+    "21": "Check the installation folder and setup log.",
+    "22": "Close other copies of On Tour DX before setup."
+  }
+}

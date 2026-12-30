@@ -1,4 +1,4 @@
-ON TOUR DX     1.0.0     WINDOWS x64
+ON TOUR DX     1.4.1     WINDOWS x64
 
 1   Extract the complete launcher ZIP and open OnTourDX.exe.
 2   Select your US YGHE .nds and wait for first-time setup.
@@ -39,17 +39,19 @@ changes tabs and Start launches or resumes. The mouse also works.
 In original menus, use green to select, red for back, yellow and blue
 to scroll, Start to accept. Orange toggles free pointer control. Strum
 moves vertically, yellow and blue move horizontally. Some screens need
-the mouse. Whammy bends the original lead audio without adding points.
+the mouse. Hold a long note and press the whammy bar or Space.
+Star Power sustains give extra charge when you whammy.
 
 ORIGINAL GAME SHORTCUTS
 F1  Video        F2  Next controller       F3  Guitar
 F5  Original notes, speed, highway and frame limit
 F6  Mods         F7  Top attempts          F8  Audio
+F9  Hit window (Off, Glow, Outline). Timing estimate only.
 Mouse            Tap the touchscreen, normally on the right
-Original movement is the default. Enhanced on OpenGL offers note speed
+Original movement is the default. Enhanced on Vulkan and OpenGL offers note speed
 and highway colors. Higher presentation limits can repeat game frames.
 The 1440p preset requests 240 Hz presentation. It cannot guarantee 240 FPS.
-Try Software if OpenGL fails. Highway-only view requires strum controls.
+Try Software if both GPU options fail. Highway-only view requires strum controls.
 For a custom stage, use Choose stage BMP and a portrait 24-bit BMP.
 Missing images fall back to the game stage.
 
@@ -75,8 +77,33 @@ Choose Save settings to keep your choices. Discord Activity Privacy
 controls who can see your status. The game works with Discord closed.
 
 KNOWN LIMITS
-Unsigned Windows build. No online multiplayer. Controller support depends
+Unsigned Windows build. Direct multiplayer is experimental. Controller support depends
 on XInput or Windows joystick mode. The original game's 3D lighting,
 audio and menu detection are approximate. Some paths are untested.
 For a bug report include your version, song, difficulty, device, renderer
 and steps to reproduce. Leave out ROMs, media, saves and personal paths.
+
+VULKAN
+Before launching, open Video and select Vulkan under Renderer.
+Vulkan draws the stage and combines both screens on the GPU.
+Try Native or 720p if the game slows down.
+Choose Original, 120, 144, 165, 240 FPS or Unlimited under Frame limit.
+Set Notes to Enhanced to adjust Note speed and Highway colors.
+The game updates about 60 times per second. Higher limits repeat frames.
+
+For two players, select Multiplayer in the launcher sidebar. See MULTIPLAYER.txt for setup.
+
+MULTIPLAYER GUITAR CHECK
+
+Open Guitar. Press Back or Select and look for Back detected.
+If needed, click Bind Back / Select and press the button once.
+Use Calibrate whammy, then verify that the bar moves from 0% to 100%.
+During a song, whammy a held Star Power note to build extra charge.
+Press Back or Select when Star Power is ready. Try G on the keyboard
+with the default bindings if Steam does not pass through your button.
+
+UPDATES
+On Home, choose Check for updates before connecting to a player.
+The launcher closes during the check and reopens afterward.
+Confirm the download to install a newer stable release from GitHub.
+If the Python runtime changes, extract the new full setup in a new folder.
