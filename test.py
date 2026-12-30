@@ -18,3 +18,6 @@ with tempfile.TemporaryDirectory() as tmp:
                         *src, "-Wl,--gc-sections", "-o", binary, "-lpthread", "-lm", "-ldl"],
                        check=True, cwd=ROOT)
         subprocess.run([binary], check=True, cwd=ROOT)
+
+subprocess.run([sys.executable, "test_update.py"], cwd=ROOT, check=True)
+subprocess.run([sys.executable, "test_launcher.py"], cwd=ROOT, check=True)

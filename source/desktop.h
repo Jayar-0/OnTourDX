@@ -33,6 +33,7 @@ static int down(int key){return GetAsyncKeyState(key)&0x8000;}
 static LRESULT CALLBACK windowProc(HWND h,UINT msg,WPARAM key,LPARAM data){
  if(msg==WM_DESTROY){vkStop();vkActive=0;quitting=1;return 0;}
  if(msg==WM_KEYDOWN&&!(data&(1u<<30))){
+ if(key==VK_F9){hitGuide=(hitGuide+1)%3;preferences(1);}
  if(key==VK_F5){resetHighway();preferences(1);due=0;}
  if(key==VK_F7){endSound();showRecords(h);due=0;}
  if(key==VK_F8)requestSettings=AUDIO+1;
@@ -55,7 +56,7 @@ static int createWindow(void){
  int scale=GetSystemMetrics(SM_CYSCREEN)>840&&GetSystemMetrics(SM_CXSCREEN)>1160?3:2;
  DWORD style=WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX;
  RECT r={0,0,384*scale,256*scale};AdjustWindowRect(&r,style,0);
- wnd=CreateWindowW(wc.lpszClassName,L"On Tour DX | 1.2.1",style|WS_VISIBLE,CW_USEDEFAULT,CW_USEDEFAULT,r.right-r.left,r.bottom-r.top,NULL,NULL,inst,NULL);
+ wnd=CreateWindowW(wc.lpszClassName,L"On Tour DX | 1.4.1",style|WS_VISIBLE,CW_USEDEFAULT,CW_USEDEFAULT,r.right-r.left,r.bottom-r.top,NULL,NULL,inst,NULL);
  if(wnd){
   windowSize();
   if(software==2){
@@ -93,6 +94,7 @@ static int present(void){
  if(!wnd&&!createWindow()){stop=1;return 0;}
  MSG m;while(PeekMessageW(&m,NULL,0,0,PM_REMOVE)){TranslateMessage(&m);DispatchMessageW(&m);}
  if(quitting)return 0;
+ if(net.error){MessageBoxW(wnd,L"Connection lost. Restart the launcher to reconnect.",L"On Tour DX",MB_OK|MB_ICONINFORMATION);return 0;}
  if(requestSettings){
   int page=requestSettings-1;requestSettings=0;
   endSound();ShowWindow(wnd,SW_HIDE);configure(1,page);loadedStage=0;ShowWindow(wnd,SW_SHOW);
@@ -106,12 +108,12 @@ static int present(void){
  if(solo){dw=w;dh=h;if(w*4>h*3)dw=h*3/4;else dh=w*4/3;}
  else if(soloView==2&&playing()&&!menuMode){dw=w;dh=h;if(w*9>h*16)dw=h*16/9;else dh=w*9/16;}
  int dx=(w-dw)/2,dy=(h-dh)/2;
- int fast=GetForegroundWindow()==wnd&&down(VK_TAB);
+ int fast=!net.ready&&GetForegroundWindow()==wnd&&down(VK_TAB);
  if(!!fast!=skipSound){skipSound=!!fast;endSound();due=0;}
  double nowMs=clockMs();
  if(!due||nowMs-due>60||fast)due=nowMs;
  if(!fast)waitUntil(due);
- double stepMs=tickMs*100.0/speedPercent[practiceSpeed];
+ double stepMs=tickMs*100.0/speedPercent[net.ready?0:practiceSpeed];
  double tickStart=due;due+=stepMs;
  app.focused=GetForegroundWindow()==wnd;touch=0;
  ULONGLONG now=GetTickCount64();
@@ -131,7 +133,7 @@ static int present(void){
  int track=updateRecord(live);
  int activity=live;
  if(discordOn&&shareTitle&&track>=0&&currentTrack(discordTitle)==track)activity=track+2;
- pollDX(now,activity);
+ if(!live||pipeDX!=INVALID_HANDLE_VALUE||!discordOn)pollDX(now,activity);
  mixFrame();
  guardRadio();
  static wchar_t old[320];
@@ -139,12 +141,12 @@ static int present(void){
  if(app.learning&&app.lesson.step<ACTIONS){
  const wchar_t*names[]={L"Green",L"Red",L"Yellow",L"Blue",L"Strum up",L"Strum down",L"Orange",L"Start",L"Back",L"Whammy"};
  swprintf(title,320,L"Mapping | %ls | F4 skip optional | Esc cancel",names[app.lesson.step]);
- }else swprintf(title,320,L"On Tour DX 1.2.1  |  %ls  |  F1 settings   F3 guitar   F6 mods   F7 records   F8 audio   F11 fullscreen",current()?current()->label:L"Keyboard");
+ }else swprintf(title,320,L"On Tour DX 1.4.1  |  %ls  |  F1 settings   F3 guitar   F6 mods   F7 records   F8 audio   F11 fullscreen",current()?current()->label:L"Keyboard");
  if(wcscmp(old,title)){SetWindowTextW(wnd,title);wcscpy(old,title);}
  if(!IsIconic(wnd)){
- raster();drawExtras();delayDisplay(live);navMarker();
+ raster();drawExtras();delayDisplay(live);if(live)drawHitGuide();navMarker();
  if(gpu||vkActive){
-  if(showFPS||radioMenu())gpuLabels(showFPS?(int)rate:-1,swapLCD,radioMenu());
+  if(showFPS||(radioMenu()&&!net.ready))gpuLabels(showFPS?(int)rate:-1,swapLCD,(radioMenu()&&!net.ready));
   static double fraction;
   /* Skip repeat frames first if the audio producer falls behind. */
   int mode=fast||!app.focused||(soundOnline&&dxBuffered()<960)?0:fpsMode;
@@ -203,8 +205,8 @@ static int present(void){
  SetStretchBltMode(dc,smooth?HALFTONE:COLORONCOLOR);
  if(smooth)SetBrushOrgEx(dc,0,0,NULL);
  StretchDIBits(dc,dx,dy,dw,dh,solo&&swapLCD?imgW/2:0,0,solo?imgW/2:imgW,imgH,image,&info,DIB_RGB_COLORS,SRCCOPY);
- if(radioMenu()){
-  const wchar_t *msg=L"DS wireless unavailable  -  use Exit";
+ if((radioMenu()&&!net.ready)){
+  const wchar_t *msg=L"Connect in launcher";
   RECT r={dx+(swapLCD?0:dw/2),dy+dh/4,dx+(swapLCD?dw/2:dw),dy+3*dh/4};
   FillRect(dc,&r,GetStockObject(BLACK_BRUSH));SetBkColor(dc,0);SetTextColor(dc,GOLD);
   DrawTextW(dc,msg,-1,&r,DT_CENTER|DT_VCENTER|DT_SINGLELINE);

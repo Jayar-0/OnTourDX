@@ -1,4 +1,4 @@
-On Tour DX 1.0.0 | Unofficial PC project
+On Tour DX 1.4.1 | Unofficial PC project
 
 This project is independent and unaffiliated with the creators, publishers
 and platform holders of the original game. Their names belong to their
@@ -38,3 +38,17 @@ distribution (runtime/LICENSE.txt), Zig 0.13.0, Capstone 5.0.6 and Unicorn
 additional notices and the corresponding Unicorn 2.1.4 source archive,
 including QEMU copyright and license information in src/qemu/.
 The builder uses those tools locally. No translated game is bundled.
+
+Khronos Vulkan headers 1.4.309, Copyright The Khronos Group Inc.
+Distributed under Apache-2.0. See vendor/vulkan/LICENSE.txt.
+
+Direct multiplayer uses GameNetworkingSockets (Valve), OpenSSL, Protocol
+Buffers and Abseil. The Windows x64 Release DLLs come from the NuGet
+GameNetworkingSockets.redist 1.6.0 package. See licenses/network for their
+license terms (licenses in the source tree). No Steam account required.
+
+The optional private Steam test loads Valve's steam_api64.dll from
+Steamworks.NET (ea51b029a5dbcb47a99d3c1fac930b811672ed32). Steam and
+Steamworks are Valve trademarks. Valve's Steamworks terms apply to its
+runtime. Steamworks.NET license included separately. This test is not
+an official Steam release. Use your assigned App ID for distribution.

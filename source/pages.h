@@ -12,11 +12,11 @@ static void sideBar(HDC dc){
  rectFill(dc,0,0,208,UIH,RGB(21,21,23));
  rectFill(dc,207,0,1,UIH,EDGE_COL);
  label(dc,22,21,169,32,L"ON TOUR DX",10,WHITEISH,0);
- label(dc,23,53,169,18,L"V1.2.1  /  PC",7,SOFT,0);
- for(int i=0;i<8;i++){
-  int y=111+49*i+(i>=1?24:0);
-  if(i==1)rectFill(dc,21,164,165,1,EDGE_COL);
-  int id=navID[i],on=configTab==navPage[i];
+ label(dc,23,53,169,18,L"V1.4.1  /  PC",7,SOFT,0);
+ for(int i=0;i<NAV_COUNT;i++){
+  int y=97+46*i+(i>=2?22:0);
+  if(i==2)rectFill(dc,21,198,165,1,EDGE_COL);
+  int id=running&&i==1?0:navID[i],on=configTab==navPage[i];
   addTarget(id,13,y,182,43);
   if(on||(id&&hot==id))rectFill(dc,13,y,182,43,on?RGB(62,34,28):CELL);
   if(on)rectFill(dc,13,y,3,43,REDDX);
@@ -37,6 +37,7 @@ static void heading(HDC dc,const wchar_t*title,const wchar_t*description){
  label(dc,234,73,861,25,description,0,SOFT,0);
  rectFill(dc,232,109,864,1,EDGE_COL);
 }
+#include "netdialog.h"
 static const wchar_t *rendererName(void){
  if(running)return vkActive?L"Vulkan":gpu?L"OpenGL":L"Software";
  return software==2?L"Vulkan":software?L"Software":L"OpenGL";
@@ -44,6 +45,8 @@ static const wchar_t *rendererName(void){
 static void homePage(HDC dc){
  wchar_t t[180];
  launcherLogo(dc);
+ if(!running&&!launcherManaged())button(dc,127,248,328,214,46,L"Check for updates",0);
+ if(!running)button(dc,126,880,328,196,46,net.ready?(guest?L"Online  /  Join":L"Online  /  Host"):L"Multiplayer",net.ready?2:0);
  if(running)label(dc,232,363,864,23,L"GAME PAUSED",7,GOLD,1);
  rectFill(dc,232,399,864,85,PANEL);
  label(dc,251,407,356,24,L"GAME FILE",7,SOFT,0);
@@ -89,10 +92,11 @@ static void modsPage(HDC dc){
  const wchar_t *opts[]={onOff(unlockAll),onOff(noFail),assistName[autoMode],rateName[practiceSpeed],onOff(autoPower),onOff(flipFrets),views[soloView],customStage?L"Custom BMP":L"Original",onOff(streakHUD)};
  int ids[]={28,29,30,31,38,32,33,39,40};
  for(int i=0;i<9;i++)field(dc,i<5&&running?0:ids[i],232+439*(i/5),128+62*(i%5),425,names[i],opts[i],*modValue[ids[i]-27]!=0);
+ field(dc,110,671,376,425,L"Hit window  /  F9",hitGuide==1?L"Glow":hitGuide==2?L"Outline":L"Off",hitGuide!=0);
  button(dc,63,232,454,208,45,L"Choose stage BMP",0);
  label(dc,456,454,397,45,plainFile(stagePath)?baseName(stagePath):L"Use a portrait BMP for the 3D stage.",0,SOFT,0);
  button(dc,running?0:64,869,454,227,45,L"Disable assists",0);
- label(dc,234,550,860,29,L"Press orange or Back for power.",0,SOFT,0);
+ label(dc,234,550,860,29,L"F9 cycles the estimated hit window. Press orange or Back for power.",0,SOFT,0);
 }
 static void audioPage(HDC dc){
  wchar_t t[160],u[48],d[256];
@@ -138,12 +142,15 @@ static void guitarPage(HDC dc){
   else swprintf(t,200,L"%lsPress %ls",app.lesson.duplicate?L"Already used.  ":L"",helpKey[sequence[app.lesson.step]]);
   label(dc,233,333,855,46,t,8,GOLD,0);
   button(dc,15,232,394,311,46,L"Cancel mapping",0);
-  if(app.lesson.step>=6)button(dc,16,561,394,338,46,L"Skip optional control",0);
+  if(app.lesson.step>=6&&!app.lesson.backOnly)button(dc,16,561,394,338,46,L"Skip optional control",0);
  }else{
   label(dc,232,327,855,42,L"Release all controls before mapping. Leave the whammy bar at rest.",1,WHITEISH,0);
   button(dc,12,232,389,273,46,L"Map guitar",2);
   button(dc,13,518,389,288,46,L"Calibrate whammy",0);
   button(dc,14,819,389,277,46,L"Reset mapping",0);
+  button(dc,78,232,452,273,46,L"Bind Back / Select",0);
+  int power=!!(app.guitar.held&ACT(GO_BACK));
+  label(dc,518,452,578,46,power?L"Star Power   /   Back detected":L"Press Back or Select to test Star Power.",1,power?GOLD:WHITEISH,0);
  }
 }
 static void discordPage(HDC dc){
@@ -208,6 +215,7 @@ static void paintConfig(HDC dc){
  sideBar(dc);
  if(calibration.active){meterPage(dc);return;}
  switch(configTab){
+ case ONLINE_PAGE:onlinePage(dc);break;
  case HOME:homePage(dc);break;
  case VIDEO:videoPage(dc);break;
  case CONTROL:guitarPage(dc);break;
@@ -219,8 +227,8 @@ static void paintConfig(HDC dc){
  }
  rectFill(dc,232,609,864,1,EDGE_COL);
  const wchar_t*text=running?L"Apply and resume":readyRom?L"Launch game":L"Choose game";
- button(dc,18,827,625,269,49,text,1);
- playArrow(dc,846,640,INK);
+ if(!running&&net.api&&(!net.ready||net.error))button(dc,0,827,625,269,49,net.error?L"Connection failed":L"Waiting for player",0);
+ else{button(dc,18,827,625,269,49,text,1);playArrow(dc,846,640,INK);}
  if(!running)button(dc,47,642,625,169,49,L"Save settings",0);
  if(app.note&&GetTickCount64()<app.noteEnd)label(dc,232,621,running?580:400,56,app.note,0,GOLD,0);
  else label(dc,232,623,running?580:400,50,running?L"Esc   Cancel changes and return":L"Tab   Move     /     Enter   Select     /     Esc   Exit",0,SOFT,0);

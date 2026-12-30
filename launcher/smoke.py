@@ -1,4 +1,6 @@
 """Exercise a packaged Windows Python and compiler without any game input."""
+import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -12,11 +14,15 @@ with tempfile.TemporaryDirectory() as name:
     root = Path(name)
     tools = root / "packages"
     prepare.unpack(app / "packages", tools, print)
-    sys.path.insert(0, str(tools))
-    import capstone
-    import unicorn
-    assert capstone.cs_version()[:2] == (5, 0)
-    assert unicorn.uc_version()[0] == 2
+    # Windows keeps loaded DLLs locked until the importing process exits.
+    subprocess.run([sys.executable, "-I", "-B", "-c", """
+import sys
+sys.path.insert(0, sys.argv[1])
+import capstone
+import unicorn
+assert capstone.cs_version()[:2] == (5, 0)
+assert unicorn.uc_version()[0] == 2
+""", tools], check=True, timeout=60)
     # Simulate a GUI parent with no standard input. The launcher must
     # supply fresh handles to the Python translator and the compiler.
     probe = root / "check_handles.py"
@@ -45,4 +51,14 @@ with Path("child.log").open("w", encoding="utf8") as log:
     run = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", app / "kit/prepare.py",
                           fake, root], capture_output=True)
     assert run.returncode == 2 and run.stdout == bytes([1]), (run.returncode, run.stderr)
-    print("Windows toolchain and invalid-input checks passed")
+    manifest = json.loads((app / "recomplauncher.json").read_text(encoding="utf8"))
+    env = dict(os.environ, RECOMPLAUNCHER="1", RECOMPLAUNCHER_DATA=str(root / "managed data"))
+    for phase, code in (("prepare", 2), ("start", 20)):
+        entry = manifest[phase]
+        args = [a.replace("{input:game}", str(fake)) for a in entry["args"]]
+        run = subprocess.run([app / entry["program"][0], *args], env=env,
+                             capture_output=True, timeout=30)
+        assert run.returncode == code, (run.returncode, run.stdout, run.stderr)
+        if phase == "prepare":
+            assert b"wrong-input game " in run.stdout
+    print("Windows toolchain, standalone input and RecompLauncher checks passed")

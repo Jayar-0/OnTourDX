@@ -1,10 +1,11 @@
-"""Build On Tour DX 1.0.0 locally with a US YGHE input."""
+"""Build On Tour DX 1.4.1 locally with a US YGHE input."""
 from pathlib import Path
 import argparse
 import hashlib
 import shutil
 import subprocess
 import sys
+import zlib
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "source"
@@ -75,6 +76,15 @@ def build_app(rom, logo=None, verify=False, *, local=None, progress=None):
     shutil.copyfile(ROOT / "art" / "version.rc", build / "version.rc")
     obj = ["sound.obj", "version.res"]
     flags = []
+    if not logo:
+        data = zlib.decompress((ROOT / "art/launcher.zlib").read_bytes())
+        if len(data) != 1024*988*4:
+            raise ValueError("Unexpected DX logo dimensions")
+        (build / "dx.bgra").write_bytes(data)
+        flags.append("-DDX_LAUNCHER_LOGO")
+        shutil.copyfile(ROOT / "art/mark.ico", build / "mark.ico")
+        with (build / "version.rc").open("a") as rc:
+            rc.write('\n1 ICON "mark.ico"\n')
     if logo:
         if logo.stat().st_size != 1024*988*4:
             raise SystemExit("A private logo requires --rom and a 1024 x 988 raw BGRA file.")

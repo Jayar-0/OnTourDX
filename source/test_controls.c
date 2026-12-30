@@ -5,12 +5,14 @@
 #include <string.h>
 typedef uint32_t U;
 static U grip,keys,note,trackType=0x20db8a0;
-static int pressure;
+static int pressure,versus;
 static U read4(U a){
  switch(a){
  case 0x20f0d74:return 0x2100000;
  case 0x2100000:return 0x20cdf5c;
- case 0x2100000-0x68:return 0x2200000;
+ case 0x2100000-0x68:return versus?16:0x2200000;
+ case 0x2100000-0xb4:return versus==1?0x2100000:0;
+ case 0x2100000-0xa0:return 0x2200000;
  case 0x2200000:return trackType;
  case 0x2200064:return note;
  default:return 0;
@@ -59,5 +61,20 @@ int main(void){
  trackType=0x20db8a0;assert(nextSwipe());
  playSample(&pad,0,100);assert(!nextSwipe());
  clearHeld(&pad);assert(!pressure&&!barPhase&&!penGap);
+ versus=2;assert(!sustaining());versus=1;assert(sustaining());
+ for(int xbox=0;xbox<2;xbox++){
+  Bindings b=defaults(xbox);RawPad raw={0};
+  raw.buttons=PHYSICAL(xbox?5:6)|PHYSICAL(b.code[GREEN_F]);
+  playSample(&pad,actions(&b,raw),100);
+  assert(!(keys&4)&&nextSwipe());
+  for(int i=1;i<=12;i++){playSample(&pad,1,100);assert(!!(keys&4)==(i==12));}
+  Lesson l;raw.buttons=0;beginLesson(&l,raw);
+  l.map=b;l.step=8;l.backOnly=1;l.map.code[GO_BACK]=-1;
+  raw.buttons=PHYSICAL(b.code[GREEN_F]);learn(&l,raw);assert(l.duplicate&&l.step==8);
+  raw.buttons=0;learn(&l,raw);raw.buttons=PHYSICAL(11);learn(&l,raw);
+  b.code[GO_BACK]=11;
+  assert(l.step==ACTIONS&&validBindings(&l.map)&&!memcmp(&l.map,&b,sizeof b));
+  clearHeld(&pad);
+ }
  puts("PASS  Six axes, sustain gating, horizontal gesture, re-strum and release");
 }

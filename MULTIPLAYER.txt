@@ -1,0 +1,66 @@
+STEAM FRIENDS  /  EXPERIMENTAL MULTIPLAYER
+
+Install the same version on both PCs. Each player needs a separate Steam
+account and their own supported game file. Add each other as Steam friends.
+This is an experimental connection, not a Steam store release. Steam may
+show the SDK test app Spacewar while connected. A live Steam match has not
+been verified. Leave other Spacewar tests closed while using this build.
+
+1. Extract the game and run OnTourDX.exe once to finish setup.
+2. In Steam, open Games > Add a Non-Steam Game to My Library > Browse.
+   Pick OnTourDX.exe from the extracted folder beside kit and runtime.
+   Add the selected program. You can rename the shortcut On Tour DX.
+3. Both players launch the game with desktop Steam running and signed in.
+   Click Multiplayer in the launcher sidebar and select Steam friends.
+4. Each player clicks Load friends and picks the other player. Check
+   the number next to the name if multiple friends use the same name.
+5. One clicks Steam Host and the other clicks Steam Join. No IP, room code
+   or VPN is needed for this mode. Both must select each other within 90s.
+6. When both say Connected, click Launch game.
+   In the original Multiplayer menu, host selects Host. Friend selects
+   Join and the first available host. Both press Ready.
+
+Steam overlay invitations and public lobbies are not implemented. If the
+test fails, disconnect on both PCs, restart Steam and reopen the launcher.
+Try starting OnTourDX.exe directly with Steam running. Do not run either
+application as administrator. If Steam still fails, use Direct IP below.
+
+DIRECT MULTIPLAYER BETA  /  TWO WINDOWS PCs
+
+Both players need this version and their own supported US YGHE file.
+Use a trusted friend on your home network or a private VPN that lets your
+PCs reach each other directly. No Steam account, server or subscription.
+The host uses UDP 27222. A room code alone cannot route across the internet.
+Use a new code each time. It is a room check, not verified player identity.
+Only play with someone you trust. Direct connections reveal your IP to them.
+
+1. Both players open OnTourDX.exe. Choose Multiplayer then Direct IP.
+2. Host enters a fresh code (8 to 30 letters, numbers, dashes or underscores)
+   and clicks Direct Host. Share the code and your LAN or VPN IPv4 address privately.
+   On Windows, run ipconfig and use the IPv4 address of the connected adapter.
+3. Friend fills in the host address and matching code, then clicks Direct Join.
+4. Wait for Connected on both PCs. Click Launch game on each PC.
+5. In the game, select Multiplayer. Host chooses Host first. Friend chooses
+   Join, then taps the first available row on the Select Host screen.
+6. Pick your settings and press Ready on both sides. Keep both games running
+   at normal speed. Avoid pausing or opening settings mid-song.
+
+If you cannot connect, check the address and code, then choose Offline on
+both PCs and try again. A firewall may block UDP 27222. Use a trusted private
+network. If the DLLs cannot load, check the full extraction and Microsoft's
+Visual C++ x64 runtime. To switch roles or recover after a dropped match,
+close both games and start again. Solo play works without starting a room.
+
+This is an experimental bridge for the original DS multiplayer menus.
+It has no public matchmaking, Steam invitations, relay or automatic router
+setup. Long delays can affect play. Other game modes still need testing.
+
+MULTIPLAYER GUITAR CHECK
+
+Open Guitar. Press Back or Select and look for Back detected.
+If needed, click Bind Back / Select and press the button once.
+Use Calibrate whammy, then verify that the bar moves from 0% to 100%.
+During a song, whammy a held Star Power note to build extra charge.
+Press Back or Select when Star Power is ready. Try G on the keyboard
+with the default bindings if Steam does not pass through your button.
+
