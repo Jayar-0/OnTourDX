@@ -1,14 +1,38 @@
-# On Tour DX
+<p align="center">
+  <img src="OnTourDX-logo.png" width="220" alt="Guitar Hero: On Tour DX">
+</p>
 
-**Play Guitar Hero: On Tour on Windows with a guitar controller or keyboard.** On Tour DX is an unofficial static recompilation of the 2008 Nintendo DS game. During setup, it translates the game’s ARM9 code from your own copy into a native Windows x64 build.
+<h1 align="center">Guitar Hero: On Tour DX</h1>
 
-**[Download for Windows x64](https://github.com/Jayar-0/OnTourDX/releases/latest)** · [Release notes](RELEASE.md) · [Discord](https://discord.gg/5cqnUKzjxy) · [Report a bug](https://github.com/Jayar-0/OnTourDX/issues/new)
+<p align="center">
+  Play the Nintendo DS original on Windows with a guitar controller or keyboard.
+</p>
 
-**Status** · Playable on Windows x64. Multiplayer is experimental. The Windows ZIP contains the launcher and build tools. The ZIP contains no ROM or soundtrack.
+<p align="center">
+  <a href="https://github.com/Jayar-0/OnTourDX/releases/latest"><img src="https://img.shields.io/github/v/release/Jayar-0/OnTourDX?style=for-the-badge&amp;label=Windows%20x64&amp;color=ed4825&amp;logo=github" alt="Download the latest Windows x64 release"></a>
+  <a href="https://recomplauncher.com/game/ontourdx"><img src="https://img.shields.io/badge/Get_on-RecompLauncher-29d9cc?style=for-the-badge" alt="Get On Tour DX on RecompLauncher"></a>
+  <a href="https://discord.gg/5cqnUKzjxy"><img src="https://img.shields.io/badge/Join-Discord-5865f2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" alt="Join the On Tour DX Discord"></a>
+</p>
 
-[Setup](#play-on-windows) · [Updating](#updating) · [Multiplayer](#multiplayer) · [Controls](#controls) · [Video](#video-and-gameplay) · [Troubleshooting](#setup-help)
+<p align="center">
+  <a href="#quick-start">Setup</a> · <a href="#controls">Controls</a> · <a href="#multiplayer">Multiplayer</a> · <a href="#setup-help">Troubleshooting</a> · <a href="RELEASE.md">Release notes</a> · <a href="https://github.com/Jayar-0/OnTourDX/issues/new/choose">Report a bug</a>
+</p>
 
-<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+On Tour DX is an unofficial static recompilation of *Guitar Hero: On Tour* (2008). The launcher builds a native Windows x64 game on your PC from your own Nintendo DS cartridge dump. You can play offline after setup.
+
+> **Before you download**
+> You need an unmodified US `.nds` file (game code **YGHE**, **128 MiB**) and at least **2 GB** of free space for setup. The download includes the launcher and build tools. You supply the game and its music.
+
+## Quick start
+
+| Choose your install | First launch |
+| --- | --- |
+| **[Windows x64 ZIP](https://github.com/Jayar-0/OnTourDX/releases/latest)** | Under **Assets**, download the file ending in `Windows-x64-Setup.zip`. Choose **Extract All**, open **OnTourDX.exe** and select your `.nds` file. [Windows instructions](#play-on-windows) |
+| **[RecompLauncher](https://recomplauncher.com/game/ontourdx)** | Install **On Tour DX** and select your game in **Easy Setup**. To map a guitar or start multiplayer, [open the launcher menu](#play-with-recomplauncher) first. |
+
+The first build can take several minutes. Keep the setup window open. Later launches reuse the build.
+
+**Your first song** · Hold the matching fret and strum when the note reaches the hit line. On keyboard, use <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> for green through blue and <kbd>↑</kbd> or <kbd>↓</kbd> to strum. On guitar, [map the buttons and calibrate whammy](#guitar-setup).
 
 ## Gameplay
 
@@ -20,21 +44,27 @@
 
 Captured with automated play in the v1.4.1 test build at 2160 × 1440.
 
-## Play with RecompLauncher (v1.4.1)
+## PC features
 
-Check the release tag first. You need **v1.4.1 or later** for RecompLauncher. Install On Tour DX and select your own US Guitar Hero: On Tour cartridge dump (YGHE, 128 MiB) in Easy Setup. Use an unmodified `.nds` file or a ZIP containing that one game. Leave room for a local copy and at least 2 GB for the build. Setup works offline after installation.
+- **[Video](#video-and-gameplay)** · Choose Vulkan or OpenGL, a 3D stage up to 1440p and a wide 16:9 layout. Set a frame limit up to 240 FPS or leave it uncapped.
+- **[Practice](#practice-and-mods)** · Slow a song down to 50%, turn on No Fail or press **F9** to see the estimated hit window. Assists use a separate career save.
+- **[Multiplayer](#multiplayer)** · Play with a friend through Steam Friends or Direct IP. Online play is experimental.
+- **[Audio](#audio-and-timing)** · Calibrate timing and adjust the guitar and backing track separately.
+- **[Profiles](#profiles-records-and-backups)** · Keep three local players, track song scores and back up saves. Choose what to share through [Discord Rich Presence](#discord-rich-presence).
+
+## Play with RecompLauncher
+
+Use **v1.4.1 or later**. Install [On Tour DX](https://recomplauncher.com/game/ontourdx) and select your own US Guitar Hero: On Tour cartridge dump (YGHE, 128 MiB) in Easy Setup. Use an unmodified `.nds` file or a ZIP containing that one game. Leave room for a local copy and at least 2 GB for the build. Setup works offline after installation.
 
 - **Play** opens the game directly. For guitar setup or multiplayer, change **Game → On Play** to **Open menu for multiplayer or guitar setup** before pressing Play.
 - RecompLauncher handles updates. Setup keeps a verified copy in the game's data folder for future builds. Keep your original backup.
 - **Open Saves** and **Open Build Logs** take you to the managed folders. Standalone saves stay separate. To move progress, back up both folders, close the game and copy the contents of `%LOCALAPPDATA%\OnTourPC\Saves` into the managed Saves folder. Check for matching profile names before replacing anything.
 
-The remaining instructions describe standalone Windows use.
-
 ## Play on Windows
 
 You need **2 GB of free space** on your Windows drive and an unmodified US copy of Guitar Hero: On Tour (`.nds`, game code `YGHE`, 128 MiB). Setup works offline and includes Python and the compiler.
 
-1. Open the download link above and choose the **Windows-x64-Setup.zip** asset for the latest release. Right-click it and choose **Extract All**.
+1. Open [the latest Windows release](https://github.com/Jayar-0/OnTourDX/releases/latest) and choose the **Windows-x64-Setup.zip** asset for the latest release. Right-click it and choose **Extract All**.
 2. Open **OnTourDX.exe** beside the `kit`, `packages` and `runtime` folders. Keep all three folders together.
 3. Select your extracted `.nds` file. Leave the setup window open while it builds the game. This can take several minutes the first time.
 4. Choose a player in **Profiles**. If you use a guitar, [map the controls and calibrate whammy](#guitar-setup).
@@ -57,15 +87,17 @@ Get-FileHash .\OnTourDX-v1.4.2-Windows-x64-Setup.zip -Algorithm SHA256
 
 ## Updating
 
+**RecompLauncher** manages its own updates. For standalone installs from v1.4.1 onward, choose **Home → Check for updates**. To update manually, follow these steps.
+
 1. Choose **Profiles → Back up saves**, then close the game and launcher.
 2. Get the Windows setup ZIP from [the latest release](https://github.com/Jayar-0/OnTourDX/releases/latest) and extract it into a new folder.
 3. Run the new **OnTourDX.exe** and let setup rebuild once. Point any Steam shortcut at the new EXE. Your saves and settings stay in `%LOCALAPPDATA%\OnTourPC`.
 
-If you have v1.4.0, use the manual steps above to get the current version. The older updater expects the previous repository name and package layout. The standalone **Home → Check for updates** command uses the current repository starting with v1.4.1.
+Use the manual steps for v1.4.0 because its updater looks for the old repository.
 
 ## Multiplayer
 
-Both players need the same version and their own game files. Open **Multiplayer** in the launcher before starting the game.
+**Experimental.** Both players need the same version and their own game files. Open **Multiplayer** in the launcher before starting the game.
 
 | Connection | How to connect |
 | --- | --- |
@@ -166,7 +198,7 @@ If the sound breaks up, check the output device and buffer underrun count on the
 - **Game records** shows the best attempt per song, ranked by score with streaks. The top 10 includes all difficulties and unfinished runs.
 - **Profiles → Open saves** opens your save folder. **Back up saves** creates a dated copy of careers and records.
 
-Settings and saves live under `%LOCALAPPDATA%\OnTourPC`. Let the game finish saving before you quit. To restore a career, close the game, make a copy of the current `Saves` folder, then copy the matching `.sav` and `.bak` files from your dated backup. See **PLAY.txt** in the Windows ZIP for file names and recovery details.
+Standalone settings and saves live under `%LOCALAPPDATA%\OnTourPC`. Let the game finish saving before you quit. To restore a career, close the game, make a copy of the current `Saves` folder, then copy the matching `.sav` and `.bak` files from your dated backup. See **PLAY.txt** in the Windows ZIP for file names and recovery details.
 
 ## Discord Rich Presence
 
@@ -176,8 +208,7 @@ Open Discord desktop and sign in. On Tour DX connects automatically and can show
 
 ## Setup help
 
-**Crashes or sudden lag in v1.4.2** — Open **Open Build Logs** in RecompLauncher or paste `%LOCALAPPDATA%\OnTourPC\Logs` into File Explorer for standalone installs. Check `runtime.log` for the most recent launch or `runtime-1.log` if you reopened the game once. The launcher keeps three previous sessions. These local logs include GPU, timing, audio underruns, memory use and the game process exit code when available. Review the log before sharing. Include the song or menu, time played and whether multiplayer was on.
-
+**Crashes or sudden lag (v1.4.2 and later)** — Choose **Open Build Logs** in RecompLauncher or paste `%LOCALAPPDATA%\OnTourPC\Logs` into File Explorer for standalone installs. Check `runtime.log` for the most recent launch or `runtime-1.log` if you reopened the game once. The launcher keeps three previous sessions. These local logs include GPU, timing, audio underruns, memory use and the game process exit code when available. Review the log before sharing. Include the song or menu, time played and whether multiplayer was on.
 
 - If setup cannot find the tools, extract the complete ZIP to a short path. Keep `runtime`, `packages` and `kit` beside the launcher.
 - If the game file is rejected, check that you selected the extracted US YGHE revision. The launcher verifies the entire file before translation.
@@ -214,3 +245,9 @@ python build.py --rom "/path/to/your/game.nds" --verify
 Copy the entire `dist/private/` folder to your Windows PC. Keep the same game file available when you launch. The [build guide](DEVELOPING.md) covers verification and the optional local logo. Keep your game file, translated code and private builds out of public uploads.
 
 </details>
+
+## Credits
+
+Developed by **Jayar**. Thanks to **toro** and **ForeverAssassin** for testing On Tour DX.
+
+See [NOTICES.txt](NOTICES.txt) for third-party credits and licenses.
