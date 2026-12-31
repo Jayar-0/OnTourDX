@@ -1,4 +1,4 @@
-ON TOUR DX   /   1.4.1   /   WINDOWS x64
+ON TOUR DX   /   1.4.2   /   WINDOWS x64
 
 1. Right-click the ZIP and select Extract All. Keep the whole folder together.
 2. Double-click OnTourDX.exe in the main folder.

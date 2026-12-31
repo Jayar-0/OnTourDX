@@ -25,7 +25,7 @@ tools/aot.py tools/arena.py tools/boot.py tools/checks.txt tools/compare.py tool
 tools/initgen.py tools/inspect14.py tools/ipc.py tools/maingen.py tools/mainprobe.py
 tools/path14.py tools/path16.py tools/peer.py tools/probe.py tools/service.py
 tools/translate.py tools/video.py source/runtime.c source/startup.c source/sound.c""".split()
-FILES += """source/app_id.h source/armops.h source/bridge.h source/calibration.h
+FILES += """source/diagnostics.h source/app_id.h source/armops.h source/bridge.h source/calibration.h
 source/card.h source/catalog.h source/desktop.h source/devices.h
 source/discord.h source/display.h source/dx.h source/eeprom.h
 source/extra.h source/fork.h source/geometry.h source/gpu.h
@@ -112,7 +112,7 @@ def assemble():
                        "-Wl,--subsystem,windows", str(ROOT / "launcher/start.c"), "launcher.res",
                        "-lgdi32", "-lcomdlg32", "-lshell32", "-luser32", "-o", str(app / "OnTourDX.exe")],
                        cwd=base, check=True)
-        out = DIST / "OnTourDX-v1.4.1-Windows-x64-Setup.zip"
+        out = DIST / "OnTourDX-v1.4.2-Windows-x64-Setup.zip"
         write_release(app, out)
 
 

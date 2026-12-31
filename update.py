@@ -12,7 +12,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-VERSION = '1.4.1'
+VERSION = '1.4.2'
 REPO = 'Jayar-0/OnTourDX'
 API = 'https://api.github.com/repos/' + REPO + '/releases/latest'
 HOME = Path(__file__).resolve().parents[1]

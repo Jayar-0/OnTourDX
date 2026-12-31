@@ -9,7 +9,7 @@
 #define PLATFORM_FN(X) X(CreateHeadlessSurfaceEXT)
 #endif
 #define VK_FUNCS(X) PLATFORM_FN(X) X(DestroyInstance) X(DestroySurfaceKHR) \
- X(EnumeratePhysicalDevices) X(GetPhysicalDeviceQueueFamilyProperties) \
+ X(EnumeratePhysicalDevices) X(GetPhysicalDeviceProperties) X(GetPhysicalDeviceQueueFamilyProperties) \
  X(GetPhysicalDeviceSurfaceSupportKHR) X(GetPhysicalDeviceMemoryProperties) \
  X(GetPhysicalDeviceFormatProperties) X(GetPhysicalDeviceSurfaceFormatsKHR) \
  X(GetPhysicalDeviceSurfaceCapabilitiesKHR) X(GetPhysicalDeviceSurfacePresentModesKHR) \
@@ -140,6 +140,19 @@ static int vkPick(VkPhysicalDevice card){
  }
  return 0;
 }
+/* Keep driver order within each class. vkPick still checks actual support. */
+static int vkChoose(VkPhysicalDevice *cards,uint32_t count,int (*pick)(VkPhysicalDevice)){
+ for(int rank=0;rank<3;rank++){
+  for(uint32_t i=0;i<count;i++){
+   VkPhysicalDeviceProperties p;
+   V.GetPhysicalDeviceProperties(cards[i],&p);
+   int priority=p.deviceType==VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU?0:
+                p.deviceType==VK_PHYSICAL_DEVICE_TYPE_CPU?2:1;
+   if(priority==rank&&pick(cards[i]))return 1;
+  }
+ }
+ return 0;
+}
 static int vkInit(void *window){
  PFN_vkGetInstanceProcAddr get;
 #ifdef _WIN32
@@ -171,8 +184,7 @@ static int vkInit(void *window){
 #endif
  VkPhysicalDevice cards[32];uint32_t n=32;
  if(V.EnumeratePhysicalDevices(V.instance,&n,cards))return 0;
- for(uint32_t i=0;i<n&&!V.dev;i++)vkPick(cards[i]);
- if(!V.dev)return 0;
+ if(!vkChoose(cards,n,vkPick))return 0;
  V.GetDeviceQueue(V.dev,V.family,0,&V.queue);
  VkCommandPoolCreateInfo pool={VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,NULL,0,V.family};
  if(V.CreateCommandPool(V.dev,&pool,NULL,&V.pool))return 0;
@@ -240,7 +252,8 @@ static int vkPresentImage(int repeat,uint64_t timeout,const void *image,int iw,i
  if(r==VK_TIMEOUT||r==VK_NOT_READY)return 1;
  if(r==VK_ERROR_OUT_OF_DATE_KHR){V.w=0;return 1;}
  if(r&&r!=VK_SUBOPTIMAL_KHR)return 0;
- if(r==VK_SUBOPTIMAL_KHR)V.w=0;
+ /* A valid but suboptimal chain may stay that way indefinitely.
+    Size changes above and OUT_OF_DATE still trigger recreation. */
  if(image)memcpy(V.map,image,(size_t)iw*ih*4);
  VkCommandBufferBeginInfo begin={VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,NULL,VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT};
  if(V.ResetCommandPool(V.dev,V.pool,0)||V.BeginCommandBuffer(V.cmd,&begin))return 0;
@@ -275,8 +288,8 @@ static int vkPresentImage(int repeat,uint64_t timeout,const void *image,int iw,i
  VkPresentInfoKHR present={VK_STRUCTURE_TYPE_PRESENT_INFO_KHR,NULL,1,&V.done[index],1,&V.chain,&index,NULL};
  r=V.QueuePresentKHR(V.queue,&present);
  vkPresented=r==VK_SUCCESS||r==VK_SUBOPTIMAL_KHR;
- if(r==VK_ERROR_OUT_OF_DATE_KHR||r==VK_SUBOPTIMAL_KHR){V.w=0;return 1;}
- return r==VK_SUCCESS;
+ if(r==VK_ERROR_OUT_OF_DATE_KHR){V.w=0;return 1;}
+ return vkPresented;
 }
 static int vkFrame(const void *image,int iw,int ih,int w,int h,int x,int y,int dw,int dh,int solo,int flip,int smooth){
  return vkPresentImage(0,UINT64_MAX,image,iw,ih,w,h,x,y,dw,dh,solo,flip,smooth);

@@ -22,7 +22,7 @@ Captured with automated play in the v1.4.1 test build at 2160 × 1440.
 
 ## Play with RecompLauncher (v1.4.1)
 
-Check the release tag first. You need **v1.4.1 or later** for RecompLauncher. Once the game is listed, install On Tour DX and select your own US Guitar Hero: On Tour cartridge dump (YGHE, 128 MiB) in Easy Setup. Use an unmodified `.nds` file or a ZIP containing that one game. Leave room for a local copy and at least 2 GB for the build. Setup works offline after installation.
+Check the release tag first. You need **v1.4.1 or later** for RecompLauncher. Install On Tour DX and select your own US Guitar Hero: On Tour cartridge dump (YGHE, 128 MiB) in Easy Setup. Use an unmodified `.nds` file or a ZIP containing that one game. Leave room for a local copy and at least 2 GB for the build. Setup works offline after installation.
 
 - **Play** opens the game directly. For guitar setup or multiplayer, change **Game → On Play** to **Open menu for multiplayer or guitar setup** before pressing Play.
 - RecompLauncher handles updates. Setup keeps a verified copy in the game's data folder for future builds. Keep your original backup.
@@ -45,12 +45,12 @@ You need **2 GB of free space** on your Windows drive and an unmodified US copy 
 Open the same EXE next time to reuse the local build. Hold **Shift** while opening it to select another game file and rebuild.
 
 <details>
-<summary>Verify the v1.4.1 Windows ZIP</summary>
+<summary>Verify the v1.4.2 Windows ZIP</summary>
 
 In the download folder, run this command in PowerShell and compare the result with the matching line in the release checksum file.
 
 ```powershell
-Get-FileHash .\OnTourDX-v1.4.1-Windows-x64-Setup.zip -Algorithm SHA256
+Get-FileHash .\OnTourDX-v1.4.2-Windows-x64-Setup.zip -Algorithm SHA256
 ```
 
 </details>
@@ -61,7 +61,7 @@ Get-FileHash .\OnTourDX-v1.4.1-Windows-x64-Setup.zip -Algorithm SHA256
 2. Get the Windows setup ZIP from [the latest release](https://github.com/Jayar-0/OnTourDX/releases/latest) and extract it into a new folder.
 3. Run the new **OnTourDX.exe** and let setup rebuild once. Point any Steam shortcut at the new EXE. Your saves and settings stay in `%LOCALAPPDATA%\OnTourPC`.
 
-If you have v1.4.0, use the manual steps above to get v1.4.1. The older updater expects the previous repository name and package layout. The standalone **Home → Check for updates** command uses the current repository starting with v1.4.1.
+If you have v1.4.0, use the manual steps above to get the current version. The older updater expects the previous repository name and package layout. The standalone **Home → Check for updates** command uses the current repository starting with v1.4.1.
 
 ## Multiplayer
 
@@ -175,6 +175,9 @@ Open Discord desktop and sign in. On Tour DX connects automatically and can show
 **Game activity is on by default for new installs. Song titles are off by default.** Open the launcher’s **Discord** tab to check the connection, reconnect or change what you share. Select **Save settings** to keep your choices. Discord’s Activity Privacy settings control who can see your status. You can play with Discord closed.
 
 ## Setup help
+
+**Crashes or sudden lag in v1.4.2** — Open **Open Build Logs** in RecompLauncher or paste `%LOCALAPPDATA%\OnTourPC\Logs` into File Explorer for standalone installs. Check `runtime.log` for the most recent launch or `runtime-1.log` if you reopened the game once. The launcher keeps three previous sessions. These local logs include GPU, timing, audio underruns, memory use and the game process exit code when available. Review the log before sharing. Include the song or menu, time played and whether multiplayer was on.
+
 
 - If setup cannot find the tools, extract the complete ZIP to a short path. Keep `runtime`, `packages` and `kit` beside the launcher.
 - If the game file is rejected, check that you selected the extracted US YGHE revision. The launcher verifies the entire file before translation.

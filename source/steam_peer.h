@@ -44,8 +44,8 @@ static const wchar_t *steamLoad(void){
   wcscpy(wcsrchr(file,L'\\')+1,L"network\\steam_api64.dll");
   mod=LoadLibraryExW(file,NULL,LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR|LOAD_LIBRARY_SEARCH_SYSTEM32);
  }
- if(!mod)return L"Steam runtime missing. Install the complete v1.4.1 update and reopen the launcher.";
-#define DX_IMPORT(f,s) if(!(st.f=(void*)GetProcAddress(mod,"SteamAPI_" #s)))return L"Steam runtime mismatch. Reinstall the v1.4.1 update."
+ if(!mod)return L"Steam runtime missing. Install the complete v1.4.2 update and reopen the launcher.";
+#define DX_IMPORT(f,s) if(!(st.f=(void*)GetProcAddress(mod,"SteamAPI_" #s)))return L"Steam runtime mismatch. Reinstall the v1.4.2 update."
  DX_IMPORT(init,InitFlat);DX_IMPORT(shutdown,Shutdown);DX_IMPORT(pump,RunCallbacks);
  DX_IMPORT(getFriends,SteamFriends_v018);DX_IMPORT(getMessages,SteamNetworkingMessages_SteamAPI_v002);
  DX_IMPORT(getUtils,SteamUtils_v011);DX_IMPORT(appID,ISteamUtils_GetAppID);

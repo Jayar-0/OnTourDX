@@ -12,6 +12,16 @@ static VKAPI_ATTR VkResult VKAPI_CALL stalled(VkDevice d,uint32_t n,const VkFenc
  assert(timeout==250000);
  return VK_TIMEOUT;
 }
+static PFN_vkAcquireNextImageKHR acquire;
+static PFN_vkQueuePresentKHR presentReal;
+static VKAPI_ATTR VkResult VKAPI_CALL subAcquire(VkDevice d,VkSwapchainKHR c,uint64_t t,VkSemaphore s,VkFence f,uint32_t *i){
+ VkResult r=acquire(d,c,t,s,f,i);
+ return r==VK_SUCCESS?VK_SUBOPTIMAL_KHR:r;
+}
+static VKAPI_ATTR VkResult VKAPI_CALL subPresent(VkQueue q,const VkPresentInfoKHR *p){
+ VkResult r=presentReal(q,p);
+ return r==VK_SUCCESS?VK_SUBOPTIMAL_KHR:r;
+}
 static uint32_t image[2160*1440];
 int main(int argc,char **argv){
  (void)argv;
@@ -25,6 +35,22 @@ int main(int argc,char **argv){
    image[0]=i+1;
    assert(vkFrame(image,iw,ih,w,h,8,8,w-16,h-16,i&1,i&2,i&4));
    assert(vkx.chain&&vkx.w==(unsigned)w&&*(uint32_t*)vkx.map==image[0]);
+  }
+  acquire=vkx.AcquireNextImageKHR;presentReal=vkx.QueuePresentKHR;
+  vkx.AcquireNextImageKHR=subAcquire;vkx.QueuePresentKHR=subPresent;
+  VkSwapchainKHR chain=vkx.chain;
+  for(int i=0;i<4;i++){
+   assert(vkFrame(image,2160,1440,800,600,8,8,784,584,0,0,0));
+   assert(vkPresented&&vkx.w==800&&vkx.chain==chain);
+  }
+  vkx.AcquireNextImageKHR=acquire;vkx.QueuePresentKHR=presentReal;
+  if(!run&&getenv("DX_VK_SOAK")){
+   for(int i=0;i<40000;i++){
+    image[0]=i;
+    assert(vkFrame(image,384,256,384,256,0,0,384,256,0,0,0));
+    if(i%5000==4999)fprintf(stderr,"Vulkan soak %d\n",i+1);
+   }
+   assert(vkSync());
   }
   /* Exercise the real binning, shader, capture pair and LCD upload. */
   static B regs[4096];

@@ -24,7 +24,7 @@ From the source root with the dependencies installed, run `python package.py`.
 This step uses no game input. It fetches pinned CPython, Zig, Capstone and Unicorn
 packages into `build/downloads`, verifies the file digests, compiles the native
 setup window and assembles the allowlisted project files. The offline ZIP is
-written to `dist/OnTourDX-v1.4.1-Windows-x64-Setup.zip`. Upload that ZIP as
+written to `dist/OnTourDX-v1.4.2-Windows-x64-Setup.zip`. Upload that ZIP as
 a GitHub release asset. Never upload dist/private, LocalBuild or a game dump.
 
 Test on Windows before publishing. Extract to a fresh directory, turn off

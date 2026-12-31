@@ -1,14 +1,12 @@
-# On Tour DX v1.4.1 — RecompLauncher support
+# On Tour DX v1.4.2 — Vulkan and crash diagnostics
 
-- Easy Setup builds the game locally from your US YGHE cartridge dump. Setup shows progress and keeps a verified copy for rebuilds.
-- Play goes straight into the game. Choose **Game → On Play → Open menu for multiplayer or guitar setup** to see the full menu first.
-- Change video, audio and gameplay settings from RecompLauncher. Use **Open Saves** or **Open Build Logs** to find your files.
-- RecompLauncher handles managed updates. The standalone updater now uses Jayar-0/OnTourDX.
+- Vulkan now prefers a compatible dedicated GPU on PCs with more than one graphics chip.
+- When Vulkan reports a usable but suboptimal display, the game keeps drawing instead of rebuilding the display every frame. Resizing still works.
+- If Vulkan fails to start or display frames, the game tries OpenGL before software rendering. Your saved setting stays the same.
+- The launcher keeps local gameplay logs for the last four sessions. This helps investigate sudden exits and slowdowns. The reported crash after about ten minutes is still under investigation.
 
-## Installation
+## Testing on Windows x64
 
-Download **OnTourDX-v1.4.1-Windows-x64-Setup.zip**. Standalone players should extract the whole ZIP to a fresh folder and run **OnTourDX.exe**. Upgrade from v1.4.0 manually. Back up your saves first. RecompLauncher uses separate saves and settings.
+Extract the full setup ZIP to a fresh folder. Open OnTourDX.exe and use your own US YGHE game file. Allow time for the first rebuild. RecompLauncher users should keep their managed installation separate from standalone tests.
 
-You need your own unmodified US Guitar Hero: On Tour .nds file (128 MiB). No game file or music is included. Multiplayer remains experimental.
-
-[Discord](https://discord.gg/5cqnUKzjxy) · [Report a bug](https://github.com/Jayar-0/OnTourDX/issues/new)
+Try the same settings, mode and songs for at least 15 minutes. If the game closes or slows down, keep runtime.log from the Logs folder. If you launch again, the previous log becomes runtime-1.log. See [setup help](README.md#setup-help) for the folder location.

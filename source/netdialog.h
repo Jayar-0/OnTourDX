@@ -139,6 +139,6 @@ static void onlinePage(HDC dc){
   button(dc,123,758,363,318,55,directMode?L"Direct Host":L"Steam Host",1);
   button(dc,124,758,431,318,55,directMode?L"Direct Join":L"Steam Join",0);
  }
- const wchar_t *hint=net.error?L"Check both players are using v1.4.1 and have chosen opposite roles.":net.ready?L"Connected. Click Launch game, then choose the same roles in Multiplayer.":locked?L"Waiting for the other player. Keep this launcher open.":onlineHint?onlineHint:directMode?L"Use letters, numbers, dashes or underscores. Never use a password.":L"Steam friends is experimental. Both players need the same version.";
+ const wchar_t *hint=net.error?L"Check both players are using v1.4.2 and have chosen opposite roles.":net.ready?L"Connected. Click Launch game, then choose the same roles in Multiplayer.":locked?L"Waiting for the other player. Keep this launcher open.":onlineHint?onlineHint:directMode?L"Use letters, numbers, dashes or underscores. Never use a password.":L"Steam friends is experimental. Both players need the same version.";
  label(dc,234,536,860,44,hint,0,net.error||onlineHint?GOLD:net.ready?MINT:SOFT,0);
 }

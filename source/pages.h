@@ -12,7 +12,7 @@ static void sideBar(HDC dc){
  rectFill(dc,0,0,208,UIH,RGB(21,21,23));
  rectFill(dc,207,0,1,UIH,EDGE_COL);
  label(dc,22,21,169,32,L"ON TOUR DX",10,WHITEISH,0);
- label(dc,23,53,169,18,L"V1.4.1  /  PC",7,SOFT,0);
+ label(dc,23,53,169,18,L"V1.4.2  /  PC",7,SOFT,0);
  for(int i=0;i<NAV_COUNT;i++){
   int y=97+46*i+(i>=2?22:0);
   if(i==2)rectFill(dc,21,198,165,1,EDGE_COL);

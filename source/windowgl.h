@@ -2,7 +2,7 @@
 static HDC glDC;
 static HGLRC contextGL;
 static void startGL(HWND window){
- if(software)return;
+ if(software==1)return;
  glDC=GetDC(window);
  PIXELFORMATDESCRIPTOR fmt={0};fmt.nSize=sizeof fmt;fmt.nVersion=1;
  fmt.dwFlags=PFD_DRAW_TO_WINDOW|PFD_SUPPORT_OPENGL|PFD_DOUBLEBUFFER;
@@ -19,7 +19,7 @@ static void startGL(HWND window){
  }
  wglMakeCurrent(NULL,NULL);if(contextGL)wglDeleteContext(contextGL);
  ReleaseDC(window,glDC);glDC=NULL;contextGL=NULL;
- MessageBoxW(window,L"OpenGL is unavailable. Using software rendering for this session.",L"On Tour DX 1.0",MB_OK);
+ MessageBoxW(window,L"OpenGL is unavailable. Using software rendering for this session.",L"On Tour DX 1.4.2",MB_OK);
 }
 /* Render the small text overlays into LCD memory before the GPU upload. */
 static void gpuLabels(int fps,int flip,int radio){

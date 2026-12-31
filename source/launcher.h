@@ -377,7 +377,7 @@ static int configure(int live,int page){
  RECT r={0,0,UIW,UIH},screen;AdjustWindowRect(&r,style,0);SystemParametersInfoW(SPI_GETWORKAREA,0,&screen,0);
  int w=r.right-r.left,h=r.bottom-r.top,mw=screen.right-screen.left,mh=screen.bottom-screen.top;
  if(w>mw)w=mw;if(h>mh)h=mh;
- config=CreateWindowW(L"DXUltimate10",L"On Tour DX   /   1.4.1",style,screen.left+(mw-w)/2,screen.top+(mh-h)/2,w,h,NULL,NULL,inst,NULL);
+ config=CreateWindowW(L"DXUltimate10",L"On Tour DX   /   1.4.2",style,screen.left+(mw-w)/2,screen.top+(mh-h)/2,w,h,NULL,NULL,inst,NULL);
  if(!config)return 0;
  if(!live)DragAcceptFiles(config,TRUE);
  ShowWindow(config,SW_SHOW);SetForegroundWindow(config);SetTimer(config,1,25,NULL);

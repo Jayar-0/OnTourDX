@@ -1,4 +1,4 @@
-ON TOUR DX     1.4.1     WINDOWS x64
+ON TOUR DX     1.4.2     WINDOWS x64
 
 1   Extract the complete launcher ZIP and open OnTourDX.exe.
 2   Select your US YGHE .nds and wait for first-time setup.

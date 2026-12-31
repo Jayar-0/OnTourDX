@@ -1,4 +1,4 @@
-"""Build On Tour DX 1.4.1 locally with a US YGHE input."""
+"""Build On Tour DX 1.4.2 locally with a US YGHE input."""
 from pathlib import Path
 import argparse
 import hashlib

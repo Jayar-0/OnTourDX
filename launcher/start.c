@@ -13,7 +13,7 @@ static HANDLE reader,worker,job;
 static DWORD progress;
 static int cancelled;
 static HFONT title,normal;
-static const wchar_t caption[]=L"On Tour DX   /   1.4.1";
+static const wchar_t caption[]=L"On Tour DX   /   1.4.2";
 static int fail(const wchar_t *s){MessageBoxW(NULL,s,caption,MB_ICONERROR);return 1;}
 static int path(wchar_t *out,const wchar_t *dir,const wchar_t *leaf){
  return SUCCEEDED(StringCchPrintfW(out,N,L"%ls\\%ls",dir,leaf));
@@ -67,7 +67,7 @@ static LRESULT CALLBACK window(HWND h,UINT m,WPARAM w,LPARAM l){
   COLORREF white=RGB(248,246,243),orange=RGB(255,85,45);
   DrawIconEx(d,27,9,(HICON)GetClassLongPtrW(h,GCLP_HICON),56,56,0,NULL,DI_NORMAL);
   text(d,title,94,19,L"On Tour DX",white);
-  text(d,normal,408,32,L"v1.4.1",orange);
+  text(d,normal,408,32,L"v1.4.2",orange);
   const wchar_t *s=progress<4?L"Checking your game file":progress<6?L"Preparing the compiler":progress<12?L"Preparing translation tools":
       progress<25?L"Preparing game startup":progress<49?L"Checking game and save routines":
       progress<63?L"Translating game code":progress<74?L"Assembling game code":progress<92?L"Building audio":
@@ -157,6 +157,51 @@ static int runPreparation(void){
  WaitForSingleObject(pi.hProcess,INFINITE);GetExitCodeProcess(pi.hProcess,&status);
  CloseHandle(pi.hProcess);return (int)status;
 }
+/* Stay outside the game process so a native crash still leaves an exit code. */
+#include <psapi.h>
+static HANDLE report=INVALID_HANDLE_VALUE;
+static ULONGLONG reportStart;
+static void reportLine(const char *fmt,...){
+ if(report==INVALID_HANDLE_VALUE)return;
+ char detail[220],line[288];DWORD written;
+ va_list ap;va_start(ap,fmt);
+ int len=vsnprintf(detail,sizeof detail,fmt,ap);va_end(ap);
+ if(len<0)return;
+ int n=snprintf(line,sizeof line,"+%llums %s\r\n",(unsigned long long)(GetTickCount64()-reportStart),detail);
+ if(n>0&&n<(int)sizeof line)WriteFile(report,line,(DWORD)n,&written,NULL);
+}
+static void openReport(const wchar_t *local){
+ wchar_t dir[N],old[N],current[N];
+ if(!path(dir,*dataRoot?dataRoot:local,*dataRoot?L"logs":L"OnTourPC\\Logs"))return;
+ if(!CreateDirectoryW(dir,NULL)&&GetLastError()!=ERROR_ALREADY_EXISTS)return;
+ const wchar_t *names[]={L"runtime.log",L"runtime-1.log",L"runtime-2.log",L"runtime-3.log"};
+ for(int i=3;i>=1;i--){
+  if(!path(current,dir,names[i-1])||!path(old,dir,names[i]))return;
+  if(!MoveFileExW(current,old,MOVEFILE_REPLACE_EXISTING)&&GetLastError()!=ERROR_FILE_NOT_FOUND)return;
+ }
+ report=CreateFileW(current,FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+                    NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
+ reportStart=GetTickCount64();
+ SYSTEMTIME utc;GetSystemTime(&utc);
+ reportLine("On Tour DX 1.4.2 %04u-%02u-%02uT%02u:%02u:%02uZ managed=%d",
+            utc.wYear,utc.wMonth,utc.wDay,utc.wHour,utc.wMinute,utc.wSecond,managed);
+}
+static DWORD watchGame(HANDLE process){
+ while(WaitForSingleObject(process,30000)==WAIT_TIMEOUT){
+  PROCESS_MEMORY_COUNTERS_EX mem={0};
+  mem.cb=sizeof mem;
+  if(GetProcessMemoryInfo(process,(PROCESS_MEMORY_COUNTERS*)&mem,sizeof mem))
+   reportLine("private_MiB=%llu working_set_MiB=%llu peak_MiB=%llu",
+     (unsigned long long)(mem.PrivateUsage>>20),(unsigned long long)(mem.WorkingSetSize>>20),
+     (unsigned long long)(mem.PeakWorkingSetSize>>20));
+ }
+ DWORD code=1;
+ if(GetExitCodeProcess(process,&code))reportLine("process exit=0x%08lX",code);
+ else reportLine("cannot read exit code");
+ if(report!=INVALID_HANDLE_VALUE)CloseHandle(report);
+ CloseHandle(process);
+ return code;
+}
 static int parseLaunch(void){
  int argc=0;LPWSTR *argv=CommandLineToArgvW(GetCommandLineW(),&argc);
  if(!argv)return 0;
@@ -228,10 +273,13 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE prev,PWSTR tail,int show){
  }
  STARTUPINFOW si={0};si.cb=sizeof(si);PROCESS_INFORMATION pi={0};
  StringCchPrintfW(cmd,4*N,L"\"%ls\" \"%ls\"%ls",game,rom,direct&&!showMenu?L" --play":L"");
- if(!CreateProcessW(game,cmd,NULL,NULL,FALSE,0,NULL,home,&si,&pi))
+ openReport(local);
+ if(!CreateProcessW(game,cmd,NULL,NULL,FALSE,0,NULL,home,&si,&pi)){
+  reportLine("launch failed, Windows error %lu",GetLastError());
   return fail(L"Cannot start the local game. Close it and hold Shift while reopening On Tour DX to rebuild.");
- CloseHandle(pi.hThread);WaitForSingleObject(pi.hProcess,INFINITE);
- DWORD resultCode=0;GetExitCodeProcess(pi.hProcess,&resultCode);CloseHandle(pi.hProcess);
+ }
+ CloseHandle(pi.hThread);
+ DWORD resultCode=watchGame(pi.hProcess);
  if(resultCode==71&&!managed){
   if(!path(script,home,L"kit\\update.py")||!exists(script))return fail(L"Missing updater. Extract the full setup ZIP again.");
   StringCchPrintfW(cmd,4*N,L"\"%ls\" -I -B -X utf8 \"%ls\"",python,script);

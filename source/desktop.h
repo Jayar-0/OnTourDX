@@ -47,6 +47,26 @@ static LRESULT CALLBACK windowProc(HWND h,UINT msg,WPARAM key,LPARAM data){
  return 0;}
  return DefWindowProcW(h,msg,key,data);
 }
+static const char *activeRenderer(void){
+ return vkActive?"Vulkan":gpu?"OpenGL":"Software";
+}
+static void logRenderer(void){
+ const char *name="CPU";
+ VkPhysicalDeviceProperties props;
+ if(vkActive){
+  vkx.GetPhysicalDeviceProperties(vkx.card,&props);
+  name=props.deviceName;
+ }else if(gpu)name=(const char*)glGetString(GL_RENDERER);
+ sessionNote("renderer=%s adapter=%.200s resolution_index=%d fps_index=%d",
+             activeRenderer(),name?name:"unknown",hd,fpsMode);
+}
+static void recoverVulkan(const char *why){
+ sessionNote("Vulkan failure at %s stage_error=%d, trying OpenGL",why,vkFailed);
+ vkStop();
+ vkActive=visible3=pendingPair=0;
+ startGL(wnd);
+ due=0;
+}
 static int createWindow(void){
  SetProcessDPIAware();
  HINSTANCE inst=GetModuleHandleW(NULL);
@@ -56,16 +76,14 @@ static int createWindow(void){
  int scale=GetSystemMetrics(SM_CYSCREEN)>840&&GetSystemMetrics(SM_CXSCREEN)>1160?3:2;
  DWORD style=WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX;
  RECT r={0,0,384*scale,256*scale};AdjustWindowRect(&r,style,0);
- wnd=CreateWindowW(wc.lpszClassName,L"On Tour DX | 1.4.1",style|WS_VISIBLE,CW_USEDEFAULT,CW_USEDEFAULT,r.right-r.left,r.bottom-r.top,NULL,NULL,inst,NULL);
+ wnd=CreateWindowW(wc.lpszClassName,L"On Tour DX | 1.4.2",style|WS_VISIBLE,CW_USEDEFAULT,CW_USEDEFAULT,r.right-r.left,r.bottom-r.top,NULL,NULL,inst,NULL);
  if(wnd){
   windowSize();
   if(software==2){
    vkActive=vkInit(wnd);
-   if(!vkActive){
-    vkStop();
-    MessageBoxW(wnd,L"Vulkan is unavailable. Using Software for this session.",L"On Tour DX",MB_OK);
-   }
+   if(!vkActive)recoverVulkan("startup");
   }else startGL(wnd);
+  logRenderer();
  }timeBeginPeriod(1);
  return wnd!=NULL;
 }
@@ -91,10 +109,10 @@ static void recordSwap(void){
  if(now-start>=500){rate=(unsigned)(shown*1000/(now-start));shown=0;start=now;}
 }
 static int present(void){
- if(!wnd&&!createWindow()){stop=1;return 0;}
+ if(!wnd&&!createWindow()){sessionNote("window creation failed");stop=1;return 0;}
  MSG m;while(PeekMessageW(&m,NULL,0,0,PM_REMOVE)){TranslateMessage(&m);DispatchMessageW(&m);}
- if(quitting)return 0;
- if(net.error){MessageBoxW(wnd,L"Connection lost. Restart the launcher to reconnect.",L"On Tour DX",MB_OK|MB_ICONINFORMATION);return 0;}
+ if(quitting){sessionNote("window closed");return 0;}
+ if(net.error){sessionNote("connection lost");MessageBoxW(wnd,L"Connection lost. Restart the launcher to reconnect.",L"On Tour DX",MB_OK|MB_ICONINFORMATION);return 0;}
  if(requestSettings){
   int page=requestSettings-1;requestSettings=0;
   endSound();ShowWindow(wnd,SW_HIDE);configure(1,page);loadedStage=0;ShowWindow(wnd,SW_SHOW);
@@ -111,6 +129,8 @@ static int present(void){
  int fast=!net.ready&&GetForegroundWindow()==wnd&&down(VK_TAB);
  if(!!fast!=skipSound){skipSound=!!fast;endSound();due=0;}
  double nowMs=clockMs();
+ static double worstLate;
+ if(due&&!fast&&nowMs-due>worstLate)worstLate=nowMs-due;
  if(!due||nowMs-due>60||fast)due=nowMs;
  if(!fast)waitUntil(due);
  double stepMs=tickMs*100.0/speedPercent[net.ready?0:practiceSpeed];
@@ -130,6 +150,12 @@ static int present(void){
  else touch=nav;
  }else neutral();
  int live=playing()&&!menuMode;
+ static ULONGLONG sampleAt;
+ if(now>=sampleAt){
+  sessionNote("renderer=%s 3D=%d fps=%u late_ms=%.0f audio_gaps=%u song=%d multiplayer=%d focused=%d",
+              activeRenderer(),gxW,rate,worstLate,dxUnderruns(),live,!!net.ready,!!app.focused);
+  worstLate=0;sampleAt=now+30000;
+ }
  int track=updateRecord(live);
  int activity=live;
  if(discordOn&&shareTitle&&track>=0&&currentTrack(discordTitle)==track)activity=track+2;
@@ -141,7 +167,7 @@ static int present(void){
  if(app.learning&&app.lesson.step<ACTIONS){
  const wchar_t*names[]={L"Green",L"Red",L"Yellow",L"Blue",L"Strum up",L"Strum down",L"Orange",L"Start",L"Back",L"Whammy"};
  swprintf(title,320,L"Mapping | %ls | F4 skip optional | Esc cancel",names[app.lesson.step]);
- }else swprintf(title,320,L"On Tour DX 1.4.1  |  %ls  |  F1 settings   F3 guitar   F6 mods   F7 records   F8 audio   F11 fullscreen",current()?current()->label:L"Keyboard");
+ }else swprintf(title,320,L"On Tour DX 1.4.2  |  %ls  |  F1 settings   F3 guitar   F6 mods   F7 records   F8 audio   F11 fullscreen",current()?current()->label:L"Keyboard");
  if(wcscmp(old,title)){SetWindowTextW(wnd,title);wcscpy(old,title);}
  if(!IsIconic(wnd)){
  raster();drawExtras();delayDisplay(live);if(live)drawHitGuide();navMarker();
@@ -168,8 +194,8 @@ static int present(void){
      ok=vkFrame(highImage,2*gxH,gxW,w,h,dx,dy,dw,dh,solo,swapLCD,smooth);
     }else ok=vkDisplay(pixels,useStage,u16(io+108),w,h,dx,dy,dw,dh,solo,swapLCD,smooth);
     if(!ok){
-     vkStop();vkActive=visible3=pendingPair=0;
-     MessageBoxW(wnd,L"Vulkan presentation failed. Switching to Software for this session.",L"On Tour DX",MB_OK);
+     recoverVulkan("presentation");
+     logRenderer();
      break;
     }
     if(!vkPresented)break;

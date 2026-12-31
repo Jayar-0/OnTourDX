@@ -53,6 +53,7 @@ static DWORD playerRoot(wchar_t *out,DWORD size){
  return GetEnvironmentVariableW(L"LOCALAPPDATA",out,size);
 }
 static int straightToGame;
+#include "diagnostics.h"
 #endif
 #include "profiles.h"
 static U sp3,projectLevel; static U gxirq;static U dst,cardirq;static U pos=512,ticks,lastIO,packet;
@@ -208,6 +209,10 @@ void continueOriginal(B*ports,B*obj,B*p,B*o){
  if(saveWarning==2)MessageBoxW(NULL,L"Recovered your previous save from the backup.",L"On Tour DX",MB_OK);
 #endif
  if(!run(r,0x2001ed4,0))stop=1;
+
+#ifdef _WIN32
+ sessionNote(stop?"engine stopped unexpectedly":"engine returned");
+#endif
  flushSave();
 #ifdef _WIN32
  if(saveWarning==1)MessageBoxW(NULL,L"Could not save progress. Check free space and folder access.",L"On Tour DX",MB_OK|MB_ICONWARNING);
@@ -225,9 +230,11 @@ int WINAPI wWinMain(HINSTANCE h,HINSTANCE prev,PWSTR cmd,int show){
    if(!n||n>=PATH_LEN)*gameFile=0;
   }
  }
+ sessionOpen();
  straightToGame=argv&&argc>2&&!wcscmp(argv[2],L"--play")&&gameFile[0];
  if(argv)LocalFree(argv);
  if(!configure(0,HOME)){netStop();steamQuit();closeDX();return checkUpdates?71:0;}
+ sessionNote("opening game");
  rom=_wfopen(gameFile,L"rb");
  startSteamIO();
  if(!rom){MessageBoxW(NULL,L"Cannot open this game file.",L"On Tour DX",MB_OK|MB_ICONERROR);return 1;}
@@ -238,9 +245,10 @@ int main(int argc,char**argv){
  if(!rom)return 1;
  int ok=bootOriginal(rom);fclose(rom);
 #ifdef _WIN32
+ sessionNote("shutting down");
  netStop();steamQuit();vkStop();closeDX();endSound();if(wnd)timeEndPeriod(1);
- if(!ok)MessageBoxW(NULL,L"Choose the original 128 MiB USA YGHE file. The ROM check or the startup test failed.",L"On Tour DX 1.0",MB_OK|MB_ICONERROR);
- else if(stop)MessageBoxW(NULL,L"The game reached an unsupported operation. Please report the last menu or song you used.",L"On Tour DX 1.0",MB_OK|MB_ICONINFORMATION);
+ if(!ok)MessageBoxW(NULL,L"Choose the original 128 MiB USA YGHE file. The ROM check or the startup test failed.",L"On Tour DX 1.4.2",MB_OK|MB_ICONERROR);
+ else if(stop)MessageBoxW(NULL,L"The game reached an unsupported operation. Please report the last menu or song you used.",L"On Tour DX 1.4.2",MB_OK|MB_ICONINFORMATION);
 #endif
  return !ok||stop;
 }
